@@ -798,8 +798,8 @@ async function renderHeatmap() {
         else intensity = 4;
 
         dayDiv.style.backgroundColor = !minutes
-          ? "#35364c"
-          : `rgba(110, 231, 197, ${0.2 + intensity * 0.2})`;
+          ? "#424239"
+          : `rgba(214, 227, 76, ${0.2 + intensity * 0.2})`;
         dayDiv.setAttribute(
           "data-tooltip",
           `${date.toLocaleDateString("ro-RO")}: ${minutes} minute`,

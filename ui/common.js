@@ -1,11 +1,19 @@
 export async function requestAI(path, options) {
   const { auth } = await import("/auth/firebase.js");
+  if (!auth.currentUser)
+    throw new Error("Autentifică-te din nou pentru a folosi AI.");
   const token = await auth.currentUser.getIdToken();
   const response = await fetch(path, {
     ...options,
     headers: { ...options.headers, Authorization: "Bearer " + token },
   });
-  if (!response.headers.get("content-type")?.includes("json") && !response.ok) {
+  if (!response.headers.get("content-type")?.includes("json")) {
+    if (response.status === 404 || response.ok)
+      throw new Error(
+        "Funcția AI lipsește. Deschide aplicația prin Netlify sau Netlify Dev.",
+      );
+    if (response.status === 504)
+      throw new Error("Netlify a oprit cererea. Încearcă o temă mai scurtă.");
     throw new Error("Serviciul AI nu este disponibil momentan.");
   }
   return response;

@@ -48,7 +48,7 @@ flowchart TD
   Validate --> App
 ```
 
-The client uses HTML, CSS and JavaScript modules. Chart.js renders study statistics. Firebase handles identity and persistence. The functions share token verification, request limits, model configuration and response checks in `netlify/lib/ai.js`. The client restricts lesson formatting and external resource links before rendering them.
+The client uses HTML, CSS and JavaScript modules. The dashboard renders activity charts with native HTML and CSS. Firebase handles identity and persistence. The functions share token verification, request limits, model configuration and response checks in `netlify/lib/ai.js`. The client restricts lesson formatting and external resource links before rendering them.
 
 ## Run the full app
 
@@ -62,7 +62,7 @@ cp .env.example .env
 ```
 
 1. Configure a Firebase web app with email/password authentication and Firestore. Replace the existing public web configuration in `auth/firebase.js` for your own project. Match `FIREBASE_PROJECT_ID` in the environment.
-2. Set `OPENAI_API_KEY` in the local environment or Netlify function settings. Keep the key out of client files. The default `OPENAI_MODEL` is `gpt-4o-mini`. Use a model available to your account that supports Chat Completions and JSON object responses.
+2. Set `OPENAI_API_KEY` in the local environment or Netlify function settings. Keep the key out of client files. The default `OPENAI_MODEL` is `gpt-5.4-nano`. Use a model available to your account that supports Chat Completions and JSON object responses.
 3. Run `npx netlify-cli dev` and use the local URL it prints. Rebuild after static asset changes when serving from `dist`.
 4. Register a test account. Save a plan, reload it, log a session and check quiz history. These operations use real services and AI generation can incur charges.
 
@@ -80,3 +80,9 @@ The Netlify configuration runs tests before building, publishes `dist` and bundl
 - Review Firestore rules in the target project. Profiles use `users/{uid}`, onboarding uses `userData/{uid}`, and most activity documents include a `userId` field. Protect private records. The existing leaderboard reads other users' profile and streak records. Use a separate public projection before allowing cross-user access to profile data.
 - Verify model access and set usage limits before public registration. Authentication alone does not impose a per-user quota.
 - Test the deployment with a dedicated account. Confirm that plans persist, email recovery works and AI results display correctly. Verify generated explanations and resource links against course materials.
+
+### First live test
+
+Set a new project key as OPENAI_API_KEY in Netlify for the Functions runtime, then redeploy. For a private test, set AI_ALLOWED_UIDS to your Firebase Authentication UID before deploying. Leaving this optional value empty allows every authenticated account to generate content. This project has a token cap per response and no per-user daily quota.
+
+Sign in to the deployed app, open the dashboard and request a one-day plan for one subject. The offline preview only simulates generation. For failures, inspect the generatePlan response in the Network tab and the corresponding Netlify function log. Never share Authorization headers, API keys or raw network exports.
