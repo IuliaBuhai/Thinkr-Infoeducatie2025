@@ -122,8 +122,8 @@ function renderStudyPlan(planData) {
       const bookList = bookResources.join(", ");
 
       resources.innerHTML = `
-        <p><strong>Web:</strong> ${webLinks}</p>
-        <p><strong>Cărți:</strong> ${escapeText(bookList)}</p>
+        <p><strong>Web:</strong> ${webLinks || "—"}</p>
+        <p><strong>Cărți:</strong> ${escapeText(bookList) || "—"}</p>
       `;
       taskDiv.appendChild(resources);
 
@@ -134,64 +134,48 @@ function renderStudyPlan(planData) {
   });
 
   const calendar = document.getElementById("calendar");
-  calendar.innerHTML = "";
-
-  planData.plan.forEach((dayPlan) => {
-    const dayDiv = document.createElement("div");
-    dayDiv.classList.add("day-column");
-
-    const dayHeader = document.createElement("h4");
-    dayHeader.textContent = dayPlan.day;
-    dayDiv.appendChild(dayHeader);
-
-    dayPlan.tasks.forEach((task) => {
-      const taskDiv = document.createElement("div");
-      taskDiv.classList.add("task-title");
-      taskDiv.textContent = task.title;
-
-      taskDiv.addEventListener("click", () => {
-        const webResources = Array.isArray(task.resources?.web)
-          ? task.resources.web
-          : [];
-
-        const bookResources = Array.isArray(task.resources?.books)
-          ? task.resources.books
-          : [];
-
-        document.getElementById("modalTitle").textContent = task.title;
-        document.getElementById("modalDescription").textContent =
-          task.description;
-        document.getElementById("modalDuration").textContent = task.duration;
-
-        document.getElementById("modalWeb").innerHTML = webResources.length
-          ? webResources.map(resourceLink).filter(Boolean).join(", ")
-          : "—";
-
-        document.getElementById("modalBooks").textContent = bookResources.length
-          ? bookResources.join(", ")
-          : "—";
-
-        document.getElementById("taskModal").classList.remove("hidden");
-      });
-
-      dayDiv.appendChild(taskDiv);
-    });
-
-    calendar.appendChild(dayDiv);
-  });
-
-  document.getElementById("closeModal").addEventListener("click", () => {
-    document.getElementById("taskModal").classList.add("hidden");
-  });
-
-  window.addEventListener("click", (e) => {
-    const modal = document.getElementById("taskModal");
-    if (e.target === modal) {
-      modal.classList.add("hidden");
+  calendar.replaceChildren();
+  const tasks = planData.plan.flatMap((day) => day.tasks);
+  document.getElementById("summary").textContent =
+    tasks.length +
+    " activități · " +
+    tasks.reduce((total, t) => total + Number(t.duration), 0) +
+    " min";
+  planData.plan.forEach(({ day, tasks }, index) => {
+    const row = document.createElement("section");
+    row.className = "day";
+    const name = document.createElement("b");
+    name.textContent = day;
+    const list = document.createElement("div");
+    if (!tasks.length) {
+      list.textContent = "Zi liberă";
+      container.children[index].append("Zi liberă");
     }
+    for (const task of tasks) {
+      const button = document.createElement("button");
+      button.textContent = task.title + " · " + task.duration + " min";
+      button.onclick = () => {
+        for (const field of ["Title", "Description", "Duration"])
+          document.getElementById("modal" + field).textContent =
+            task[field.toLowerCase()];
+        const { web, books } = task.resources || {};
+        document.getElementById("modalWeb").innerHTML =
+          (Array.isArray(web) &&
+            web.map(resourceLink).filter(Boolean).join(", ")) ||
+          "—";
+        document.getElementById("modalBooks").textContent =
+          (Array.isArray(books) && books.join(", ")) || "—";
+        document.getElementById("taskModal").showModal();
+      };
+      list.append(button);
+    }
+    row.append(name, list);
+    calendar.append(row);
   });
 }
-
+document.getElementById("closeModal").onclick = () =>
+  document.getElementById("taskModal").close();
+const status = document.getElementById("planStatus");
 async function initPrefForm() {
   const prefQuery = query(
     collection(db, "preferences"),
@@ -202,7 +186,8 @@ async function initPrefForm() {
   if (!snapshot.empty) return;
 
   const form = document.getElementById("prefForm");
-  form.style.display = "block";
+  form.style.display = "grid";
+  document.getElementById("planForm").hidden = true;
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -221,7 +206,8 @@ async function initPrefForm() {
     });
 
     form.style.display = "none";
-    alert("Preferințele au fost salvate. Poți acum genera planuri.");
+    document.getElementById("planForm").hidden = false;
+    document.getElementById("planTasks").focus();
   });
 }
 
@@ -239,7 +225,23 @@ async function loadExistingPlan() {
     renderStudyPlan(existingData);
   } else {
     document.getElementById("calendar").innerHTML =
-      "<p>Nu ai un plan generat încă.</p>";
+      "<p>Nu ai încă un plan. Adaugă activități pentru a completa săptămâna.</p>";
+    document.getElementById("studyPlanContainer").innerHTML =
+      "<p>Activitățile și resursele tale vor apărea aici.</p>";
+    for (let i = 0; i < 7; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() + i);
+      const row = document.createElement("div");
+      row.className = "day";
+      const label = document.createElement("b");
+      label.textContent = d.toLocaleDateString("ro-RO", {
+        weekday: "long",
+        day: "numeric",
+        month: "short",
+      });
+      row.append(label, "—");
+      document.getElementById("calendar").append(row);
+    }
   }
 }
 
@@ -247,8 +249,7 @@ async function initPlanForm() {
   const form = document.getElementById("planForm");
 
   form.addEventListener("submit", async (e) => {
-    document.getElementById("calendar").innerHTML =
-      "<p>Se generează planul tău...</p>";
+    status.textContent = "Se generează planul…";
     document.getElementById("generatePlanButton").disabled = true;
     e.preventDefault();
 
@@ -312,10 +313,10 @@ async function initPlanForm() {
         }
 
         renderStudyPlan(data);
+        status.textContent = "Plan salvat.";
       }
     } catch (error) {
-      document.getElementById("calendar").textContent =
-        error.message || "Nu am putut genera planul.";
+      status.textContent = error.message || "Nu am putut genera planul.";
     } finally {
       document.getElementById("generatePlanButton").disabled = false;
     }

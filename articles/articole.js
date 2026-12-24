@@ -15,7 +15,19 @@ onAuthStateChanged(auth, async (user) => {
     return (window.location.href = "/auth/login.html");
   }
   try {
-    await getTop15();
+    document.querySelector('[data-view="ranking"]').addEventListener(
+      "click",
+      async () => {
+        const board = document.getElementById("leaderboard");
+        board.textContent = "Se încarcă…";
+        try {
+          await getTop15();
+        } catch {
+          board.textContent = "Clasamentul nu este disponibil momentan.";
+        }
+      },
+      { once: true },
+    );
   } catch (error) {
     console.error(error);
     showFailure();
@@ -36,6 +48,10 @@ async function getTop15() {
 
   const leaderboard = document.getElementById("leaderboard");
   leaderboard.innerHTML = "";
+  if (snapshot.empty) {
+    leaderboard.textContent = "Niciun rezultat disponibil încă.";
+    return;
+  }
 
   const headerRow = document.createElement("tr");
   ["Nr.", "Nume", "XP", "Streak"].forEach((text) => {

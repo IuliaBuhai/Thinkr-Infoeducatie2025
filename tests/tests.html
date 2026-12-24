@@ -1,77 +1,109 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ro">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Teste</title>
-  
-  <link href="/styles.css" rel="stylesheet">
-  <link href="test_style.css" rel="stylesheet">
-  <script type="module" src="test_script.js"></script>
-<link rel="stylesheet" href="/ui/app.css">
-<link rel="stylesheet" href="/ui/glass.css" />
-</head>
-<body><header class="appbar"><a class="wordmark" href="/">ThinkR</a><nav aria-label="Navigare principală"><a href="/dashboard.html">Progres</a><a href="/plans/personalisedPlans.html">Planificator</a><a href="/tests/tests.html" aria-current="page">Teste</a><a href="/learning/styles.html">Stil de învățare</a><a href="/articles/articole.html">Articole</a></nav></header>
-  <div id="loader">
-        <div class="loader-glass">
-            <img src="/logo1.png" alt="Thinkr Logo" class="loader-logo" />
-        </div>
-    </div>
-  <div class="takeTest"></div>
-  <div class="container">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Teste · ThinkR</title>
+    <link rel="stylesheet" href="/ui/dashboard.css" />
+    <link rel="stylesheet" href="/ui/glass.css" />
+    <link rel="stylesheet" href="/ui/sections.css" />
+  </head>
+  <body>
+    <div id="loader">Se încarcă…</div>
 
-     <h1>Teste</h1>
-     <div class="lessonModal" id="lessonModal">
-      <div class="lesson-header">
-        <h2 id="lessonTitle"></h2>
-        <button class="close-lesson">×</button>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="/">
+          <svg width="30" height="30" viewBox="0 0 36 36" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M1 3h34l-4 8H5zm6 12h22l-4 8H11zm6 12h10l-5 9z"
+            /></svg
+          >ThinkR</a
+        ><button id="menu" aria-expanded="false">Meniu</button>
+        <nav aria-label="Navigare principală">
+          <a href="/dashboard.html">Panou</a
+          ><a href="/plans/personalisedPlans.html">Planificator</a
+          ><a href="/tests/tests.html" aria-current="page">Teste</a
+          ><a href="/learning/styles.html">Stil de învățare</a
+          ><a href="/articles/articole.html">Articole</a
+          ><button id="logoutBtn">Deconectare</button>
+        </nav>
       </div>
-      <div class="lesson-content" id="lessonContent"></div>
-    </div>
-
-    <div class = "main-grid">
-
-    <section class="card fade-in" style = "height: fit-content; padding: 20px;">
-      <h2>Generare test</h2>
-      <p class="section-description">Generează un test și vezi unde mai ai de învățat</p>
-
-      <form id="generateTest">
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
-          <div>
-            <label for="materie">Materia</label>
-            <input type="text" id="materie" placeholder="Ex: Chimie" required />
-          </div>
-          <div>
-            <label for="titlu">Titlu lecție / test (din ce dai test/ pentru ce te pregătești)</label>
-            <input type="text" id="titlu" placeholder="Ex: Acizi și baze" required />
-          </div>
-
-          <div>
-            <label for="detalii">Detalii test</label>
-            <input type="text" id="detalii" placeholder="Ex: Vreau sa vad doar probleme/ Pune întrebări grele" required />
-          </div>
-          <div>
-            <label for="clasa">Clasa/An/Nivel</label>
-            <input type="text" id="clasa" placeholder="Clasa a 12-a / An 1 Master" required />
-          </div>
-
+    </header>
+    <main class="wrap workspace">
+      <div class="pageintro">
+        <div>
+          <small>THINKR &nbsp; / &nbsp; 03</small>
+          <h1>Teste</h1>
         </div>
-
-        <button type="submit" style="margin-top: 1.5rem;">Generează testul</button>
-      </form>
-    </section>
-
-    <section class="card fade-in" >
-      <h1>Lecțiile tale</h1>
-      <div id="lecturesDisplay"></div>
-      <button  style="margin-top: 1.5rem;" id ='loadAllLecturesBtn'>Încarcă  toate lecțiile</button>
-    </section>
-    </div>
-    <section class="card fade-in">
-      <div id="resultDisplay" style="display:none;"></div>
-    </section>
-
-
-  </div>
-</body>
+        <p>
+          Rezolvă zece întrebări, verifică explicațiile și revino la lecțiile
+          salvate.
+        </p>
+      </div>
+      <div class="split">
+        <section class="pane">
+          <small>01 / EXERSARE</small>
+          <h2>Test nou</h2>
+          <form id="generateTest">
+            <div class="pair">
+              <label
+                >Materie<input
+                  id="materie"
+                  placeholder="Informatică"
+                  required /></label
+              ><label
+                >Nivel<input id="clasa" placeholder="Anul II" required
+              /></label>
+            </div>
+            <label
+              >Subiect<input
+                id="titlu"
+                placeholder="Arbori binari de căutare"
+                required
+            /></label>
+            <label
+              >Detalii opționale<textarea
+                id="detalii"
+                rows="3"
+                placeholder="Include exerciții de dificultate medie."
+              ></textarea>
+            </label>
+            <div class="row">
+              <small>10 ÎNTREBĂRI · 4 OPȚIUNI</small
+              ><button type="submit">Generează testul →</button>
+            </div>
+          </form>
+        </section>
+        <div class="stack">
+          <section class="pane">
+            <small>02 / REZULTATE</small>
+            <div id="resultDisplay"></div>
+          </section>
+          <section class="pane">
+            <small>03 / RECAPITULARE</small>
+            <h2>Lecțiile tale</h2>
+            <div id="lecturesDisplay"></div>
+            <button id="loadAllLecturesBtn">Toate lecțiile →</button>
+          </section>
+        </div>
+      </div>
+      <div class="takeTest" role="dialog" aria-label="Test"></div>
+      <div
+        class="lessonModal"
+        id="lessonModal"
+        role="dialog"
+        aria-labelledby="lessonTitle"
+      >
+        <div class="row">
+          <h2 id="lessonTitle"></h2>
+          <button class="close-lesson" aria-label="Închide">×</button>
+        </div>
+        <div id="lessonContent"></div>
+      </div>
+    </main>
+    <script type="module" src="/ui/sections.js"></script>
+    <script type="module" src="test_script.js"></script>
+  </body>
 </html>

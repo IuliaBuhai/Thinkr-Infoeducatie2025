@@ -1,120 +1,811 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ro">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Articole | ThinkR</title>
-    
-    <link rel="stylesheet" href="articole.css">
-    <link rel="stylesheet" href="../styles.css">
-<link rel="stylesheet" href="/ui/app.css">
-<link rel="stylesheet" href="/ui/glass.css" />
-</head>
-<body>
-    <div id="loader">
-        <div class="loader-glass">
-            <img src="/logo1.png" alt="Thinkr Logo" class="loader-logo" />
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Articole · ThinkR</title>
+    <link rel="stylesheet" href="/ui/dashboard.css" />
+    <link rel="stylesheet" href="/ui/glass.css" />
+    <link rel="stylesheet" href="/ui/sections.css" />
+  </head>
+  <body>
+    <div id="loader">Se încarcă…</div>
+
+    <header>
+      <div class="wrap">
+        <a class="brand" href="/">
+          <svg width="30" height="30" viewBox="0 0 36 36" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M1 3h34l-4 8H5zm6 12h22l-4 8H11zm6 12h10l-5 9z"
+            /></svg
+          >ThinkR</a
+        ><button id="menu" aria-expanded="false">Meniu</button>
+        <nav aria-label="Navigare principală">
+          <a href="/dashboard.html">Panou</a
+          ><a href="/plans/personalisedPlans.html">Planificator</a
+          ><a href="/tests/tests.html">Teste</a
+          ><a href="/learning/styles.html">Stil de învățare</a
+          ><a href="/articles/articole.html" aria-current="page">Articole</a
+          ><button id="logoutBtn">Deconectare</button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap workspace">
+      <div class="pageintro">
+        <div>
+          <small>THINKR &nbsp; / &nbsp; 05</small>
+          <h1>Articole</h1>
         </div>
-    </div>
-    <header class="appbar"><a class="wordmark" href="/">ThinkR</a><nav aria-label="Navigare principală"><a href="/dashboard.html">Progres</a><a href="/plans/personalisedPlans.html">Planificator</a><a href="/tests/tests.html">Teste</a><a href="/learning/styles.html">Stil de învățare</a><a href="/articles/articole.html" aria-current="page">Articole</a></nav></header>
-    <div class="container">
-        <h1>Leaderboard utilizatori</h1>
-        <p style = "text-align :center">Topul utilizatorilor în funcție de XP-ul cumulat(10 minute de studiu = 1 XP) Toți utilizatorii care ajung în top 15 primesc un badge special. </p>
-        
+        <p>
+          Ghiduri de studiu pe care le poți citi în browser sau salva pentru mai
+          târziu.
+        </p>
+      </div>
+      <div class="row toolbar">
+        <div class="switch">
+          <button data-view="library" aria-pressed="true">Ghiduri</button
+          ><button data-view="ranking" aria-pressed="false">Clasament</button>
+        </div>
+        <input
+          id="findGuide"
+          type="search"
+          aria-label="Caută ghiduri"
+          placeholder="Caută un ghid…"
+        />
+      </div>
+      <section id="library">
+        <a
+          class="guide pane"
+          href="pdf/elevi_vizuali.pdf"
+          target="_blank"
+          rel="noopener"
+          ><svg
+            aria-hidden="true"
+            viewBox="0 0 200 128"
+            fill="none"
+            stroke="currentColor"
+            stroke-width=".8"
+          >
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="26"
+              ry="9.0"
+              transform="rotate(0.0 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="29"
+              ry="10.6"
+              transform="rotate(1.7 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="32"
+              ry="12.2"
+              transform="rotate(3.4 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="35"
+              ry="13.8"
+              transform="rotate(5.1 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="38"
+              ry="15.4"
+              transform="rotate(6.8 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="41"
+              ry="17.0"
+              transform="rotate(8.5 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="44"
+              ry="18.6"
+              transform="rotate(10.2 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="47"
+              ry="20.200000000000003"
+              transform="rotate(11.9 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="50"
+              ry="21.8"
+              transform="rotate(13.6 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="53"
+              ry="23.4"
+              transform="rotate(15.299999999999999 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="56"
+              ry="25.0"
+              transform="rotate(17.0 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="59"
+              ry="26.6"
+              transform="rotate(18.7 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="62"
+              ry="28.200000000000003"
+              transform="rotate(20.4 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="65"
+              ry="29.8"
+              transform="rotate(22.099999999999998 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="68"
+              ry="31.400000000000002"
+              transform="rotate(23.8 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="71"
+              ry="33.0"
+              transform="rotate(25.5 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="74"
+              ry="34.6"
+              transform="rotate(27.2 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="77"
+              ry="36.2"
+              transform="rotate(28.9 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="80"
+              ry="37.8"
+              transform="rotate(30.599999999999998 100 64)"
+            /></svg
+          ><small>01 / VIZUAL</small>
+          <h2>Învață prin scheme și imagini</h2>
+          <span>Deschide PDF →</span></a
+        ><a
+          class="guide pane"
+          href="pdf/elevi_auditivi.pdf"
+          target="_blank"
+          rel="noopener"
+          ><svg
+            aria-hidden="true"
+            viewBox="0 0 200 128"
+            fill="none"
+            stroke="currentColor"
+            stroke-width=".8"
+          >
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="26"
+              ry="9.0"
+              transform="rotate(28.0 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="29"
+              ry="10.6"
+              transform="rotate(31.4 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="32"
+              ry="12.2"
+              transform="rotate(34.8 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="35"
+              ry="13.8"
+              transform="rotate(38.2 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="38"
+              ry="15.4"
+              transform="rotate(41.6 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="41"
+              ry="17.0"
+              transform="rotate(45.0 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="44"
+              ry="18.6"
+              transform="rotate(48.4 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="47"
+              ry="20.200000000000003"
+              transform="rotate(51.8 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="50"
+              ry="21.8"
+              transform="rotate(55.2 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="53"
+              ry="23.4"
+              transform="rotate(58.599999999999994 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="56"
+              ry="25.0"
+              transform="rotate(62.0 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="59"
+              ry="26.6"
+              transform="rotate(65.4 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="62"
+              ry="28.200000000000003"
+              transform="rotate(68.8 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="65"
+              ry="29.8"
+              transform="rotate(72.19999999999999 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="68"
+              ry="31.400000000000002"
+              transform="rotate(75.6 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="71"
+              ry="33.0"
+              transform="rotate(79.0 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="74"
+              ry="34.6"
+              transform="rotate(82.4 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="77"
+              ry="36.2"
+              transform="rotate(85.8 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="80"
+              ry="37.8"
+              transform="rotate(89.19999999999999 100 64)"
+            /></svg
+          ><small>02 / AUDITIV</small>
+          <h2>Memorează prin sunet și explicații</h2>
+          <span>Deschide PDF →</span></a
+        ><a
+          class="guide pane"
+          href="pdf/elevi_activi.pdf"
+          target="_blank"
+          rel="noopener"
+          ><svg
+            aria-hidden="true"
+            viewBox="0 0 200 128"
+            fill="none"
+            stroke="currentColor"
+            stroke-width=".8"
+          >
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="26"
+              ry="9.0"
+              transform="rotate(56.0 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="29"
+              ry="10.6"
+              transform="rotate(61.1 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="32"
+              ry="12.2"
+              transform="rotate(66.2 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="35"
+              ry="13.8"
+              transform="rotate(71.3 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="38"
+              ry="15.4"
+              transform="rotate(76.4 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="41"
+              ry="17.0"
+              transform="rotate(81.5 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="44"
+              ry="18.6"
+              transform="rotate(86.6 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="47"
+              ry="20.200000000000003"
+              transform="rotate(91.69999999999999 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="50"
+              ry="21.8"
+              transform="rotate(96.8 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="53"
+              ry="23.4"
+              transform="rotate(101.9 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="56"
+              ry="25.0"
+              transform="rotate(107.0 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="59"
+              ry="26.6"
+              transform="rotate(112.1 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="62"
+              ry="28.200000000000003"
+              transform="rotate(117.19999999999999 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="65"
+              ry="29.8"
+              transform="rotate(122.3 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="68"
+              ry="31.400000000000002"
+              transform="rotate(127.39999999999999 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="71"
+              ry="33.0"
+              transform="rotate(132.5 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="74"
+              ry="34.6"
+              transform="rotate(137.6 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="77"
+              ry="36.2"
+              transform="rotate(142.7 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="80"
+              ry="37.8"
+              transform="rotate(147.8 100 64)"
+            /></svg
+          ><small>03 / PRACTIC</small>
+          <h2>Învață prin mișcare și acțiune</h2>
+          <span>Deschide PDF →</span></a
+        ><a
+          class="guide pane"
+          href="pdf/genii.pdf"
+          target="_blank"
+          rel="noopener"
+          ><svg
+            aria-hidden="true"
+            viewBox="0 0 200 128"
+            fill="none"
+            stroke="currentColor"
+            stroke-width=".8"
+          >
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="26"
+              ry="9.0"
+              transform="rotate(84.0 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="29"
+              ry="10.6"
+              transform="rotate(90.8 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="32"
+              ry="12.2"
+              transform="rotate(97.6 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="35"
+              ry="13.8"
+              transform="rotate(104.4 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="38"
+              ry="15.4"
+              transform="rotate(111.2 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="41"
+              ry="17.0"
+              transform="rotate(118.0 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="44"
+              ry="18.6"
+              transform="rotate(124.8 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="47"
+              ry="20.200000000000003"
+              transform="rotate(131.6 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="50"
+              ry="21.8"
+              transform="rotate(138.4 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="53"
+              ry="23.4"
+              transform="rotate(145.2 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="56"
+              ry="25.0"
+              transform="rotate(152.0 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="59"
+              ry="26.6"
+              transform="rotate(158.8 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="62"
+              ry="28.200000000000003"
+              transform="rotate(165.6 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="65"
+              ry="29.8"
+              transform="rotate(172.39999999999998 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="68"
+              ry="31.400000000000002"
+              transform="rotate(179.2 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="71"
+              ry="33.0"
+              transform="rotate(186.0 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="74"
+              ry="34.6"
+              transform="rotate(192.8 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="77"
+              ry="36.2"
+              transform="rotate(199.6 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="80"
+              ry="37.8"
+              transform="rotate(206.39999999999998 100 64)"
+            /></svg
+          ><small>04 / STRATEGII</small>
+          <h2>Metode de studiu ale geniilor</h2>
+          <span>Deschide PDF →</span></a
+        ><a
+          class="guide pane"
+          href="pdf/stiluri.pdf"
+          target="_blank"
+          rel="noopener"
+          ><svg
+            aria-hidden="true"
+            viewBox="0 0 200 128"
+            fill="none"
+            stroke="currentColor"
+            stroke-width=".8"
+          >
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="26"
+              ry="9.0"
+              transform="rotate(112.0 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="29"
+              ry="10.6"
+              transform="rotate(120.5 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="32"
+              ry="12.2"
+              transform="rotate(129.0 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="35"
+              ry="13.8"
+              transform="rotate(137.5 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="38"
+              ry="15.4"
+              transform="rotate(146.0 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="41"
+              ry="17.0"
+              transform="rotate(154.5 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="44"
+              ry="18.6"
+              transform="rotate(163.0 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="47"
+              ry="20.200000000000003"
+              transform="rotate(171.5 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="50"
+              ry="21.8"
+              transform="rotate(180.0 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="53"
+              ry="23.4"
+              transform="rotate(188.5 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="56"
+              ry="25.0"
+              transform="rotate(197.0 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="59"
+              ry="26.6"
+              transform="rotate(205.5 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="62"
+              ry="28.200000000000003"
+              transform="rotate(214.0 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="65"
+              ry="29.8"
+              transform="rotate(222.5 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="68"
+              ry="31.400000000000002"
+              transform="rotate(231.0 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="71"
+              ry="33.0"
+              transform="rotate(239.5 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="74"
+              ry="34.6"
+              transform="rotate(248.0 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="77"
+              ry="36.2"
+              transform="rotate(256.5 100 64)"
+            />
+            <ellipse
+              cx="100"
+              cy="64"
+              rx="80"
+              ry="37.8"
+              transform="rotate(265.0 100 64)"
+            /></svg
+          ><small>05 / PREFERINȚE</small>
+          <h2>Explorează stilurile de învățare</h2>
+          <span>Deschide PDF →</span></a
+        >
+        <p hidden id="noGuide">Niciun ghid găsit. Încearcă alt cuvânt.</p>
+      </section>
+      <section id="ranking" class="pane" hidden>
+        <small>TOP 15</small>
+        <h2>Clasament după XP</h2>
+        <p>10 minute de studiu aduc 1 XP.</p>
         <table id="leaderboard"></table>
-    </div>
-
-    <div class="container">
-        <div class="page-header fade-in">
-            <h1>Articole Educaționale</h1>
-            <p>Explorează colecția mea de articole despre învățare eficientă, tehnici de memorare și dezvoltare personală.</p>
-        </div>
-
-        <div class="articles-grid">
-            
-            <div class="article-card fade-in">
-                <div class="article-image">
-                    <img src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" alt="Studiu eficient">
-                </div>
-                <div class="article-content">
-                    <span class="article-category">📚 ÎNVĂȚĂTORI VIZUALI</span>
-                    <h3 class="article-title">Metode populare și eficiente pentru învățătorii vizuali</h3>
-                    <p class="article-excerpt">Pentru un învățător vizual, o imagine chiar valorează cât o mie de cuvinte. Descoperă cele mai bune metode de învățare pentru stilul tău de învățare predominant vizual.</p>
-                    <div class="article-meta">
-                        <span>Mai 2025</span>
-                        <a href="pdf/elevi_vizuali.pdf" class="read-more">Citește mai mult →</a>
-                    </div>
-                </div>
-            </div>
-
-            
-            <div class="article-card fade-in">
-                <div class="article-image">
-                    <img src="https://images.unsplash.com/photo-1546410531-bb4caa6b424d?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" alt="Memorare">
-                </div>
-                <div class="article-content">
-                    <span class="article-category">🎧 ÎNVĂȚĂTORI AUDITIVI</span>
-                    <h3 class="article-title">Ghidul complet pentru învățătorii auditivi</h3>
-                    <p class="article-excerpt">Învață eficient prin ascultare, comunicare și exprimare verbală. Acest ghid îți arată cum să maximizezi potențialul tău de învățare auditivă.</p>
-                    <div class="article-meta">
-                        <span>Mai 2025</span>
-                        <a href="pdf/elevi_auditivi.pdf" class="read-more">Citește mai mult →</a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="article-card fade-in">
-                <div class="article-image">
-                    <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" alt="Productivitate">
-                </div>
-                <div class="article-content">
-                    <span class="article-category">🧠 ÎNVĂȚĂTORI ACTIVI</span>
-                    <h3 class="article-title">Metode de învățare prin mișcare și acțiune</h3>
-                    <p class="article-excerpt">Pentru cei care învață cel mai bine prin mișcare, acțiune și implicare fizică. Descoperă tehnici practice care transformă activitatea fizică în învățare eficientă.</p>
-                    <div class="article-meta">
-                        <span>Iunie 2025</span>
-                        <a href="pdf/elevi_activi.pdf" class="read-more">Citește mai mult →</a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="article-card fade-in">
-                <div class="article-image">
-                    <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" alt="Planificare">
-                </div>
-                <div class="article-content">
-                    <span class="article-category">🎓 METODELE GENIILOR</span>
-                    <h3 class="article-title">Cum să structurezi un plan de studiu perfect</h3>
-                    <p class="article-excerpt">Inspiră-te din metodele marilor genii ale științei și află cum să creezi cel mai eficient plan de studiu personalizat pentru tine.</p>
-                    <div class="article-meta">
-                        <span>Iunie 2025</span>
-                        <a href="pdf/genii.pdf" class="read-more">Citește mai mult →</a>
-                    </div>
-                </div>
-            </div>
-
-            
-            <div class="article-card fade-in">
-                <div class="article-image">
-                    <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" alt="Motivație">
-                </div>
-                <div class="article-content">
-                    <span class="article-category">🔍 STILURI DE ÎNVĂȚARE</span>
-                    <h3 class="article-title">Inventarul complet al stilurilor de învățare</h3>
-                    <p class="article-excerpt">Descoperă-ți stilul predominant de învățare și află cum să-l folosești pentru a maximiza rezultatele tale academice și personale.</p>
-                    <div class="article-meta">
-                        <span>Mai 2025</span>
-                        <a href="pdf/stiluri.pdf" class="read-more">Citește mai mult →</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <footer class="fade-in">
-        <p>© 2025 Thinkr. Toate drepturile rezervate.</p>
-    </footer>
+      </section>
+    </main>
+    <script type="module" src="/ui/sections.js"></script>
     <script type="module" src="articole.js"></script>
-    
-</body>
+  </body>
 </html>

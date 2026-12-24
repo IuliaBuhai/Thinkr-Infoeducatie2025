@@ -1,58 +1,110 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ro">
-<head><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta charset="UTF-8">
-  <title>PlanneR</title>
-  
-  <link rel = "stylesheet" href = "../styles.css">
-  <link rel="stylesheet" href="personalised-plans-styles.css">
-  
-<link rel="stylesheet" href="/ui/app.css">
-<link rel="stylesheet" href="/ui/glass.css" />
-</head>
-<body>
-  <div id="loader">
-        <div class="loader-glass">
-            <img src="/logo1.png" alt="Thinkr Logo" class="loader-logo" />
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Planificator · ThinkR</title>
+    <link rel="stylesheet" href="/ui/dashboard.css" />
+    <link rel="stylesheet" href="/ui/glass.css" />
+    <link rel="stylesheet" href="/ui/sections.css" />
+  </head>
+  <body>
+    <div id="loader">Se încarcă…</div>
+
+    <header>
+      <div class="wrap">
+        <a class="brand" href="/">
+          <svg width="30" height="30" viewBox="0 0 36 36" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M1 3h34l-4 8H5zm6 12h22l-4 8H11zm6 12h10l-5 9z"
+            /></svg
+          >ThinkR</a
+        ><button id="menu" aria-expanded="false">Meniu</button>
+        <nav aria-label="Navigare principală">
+          <a href="/dashboard.html">Panou</a
+          ><a href="/plans/personalisedPlans.html" aria-current="page"
+            >Planificator</a
+          ><a href="/tests/tests.html">Teste</a
+          ><a href="/learning/styles.html">Stil de învățare</a
+          ><a href="/articles/articole.html">Articole</a
+          ><button id="logoutBtn">Deconectare</button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap workspace">
+      <div class="pageintro">
+        <div>
+          <small>THINKR &nbsp; / &nbsp; 02</small>
+          <h1>Planificator</h1>
         </div>
-  </div>
-
-  <header class="appbar"><a class="wordmark" href="/">ThinkR</a><nav aria-label="Navigare principală"><a href="/dashboard.html">Progres</a><a href="/plans/personalisedPlans.html" aria-current="page">Planificator</a><a href="/tests/tests.html">Teste</a><a href="/learning/styles.html">Stil de învățare</a><a href="/articles/articole.html">Articole</a></nav></header>
-
-  <form id="prefForm" style="display: none;">
-    <h3>Setează-ți preferințele</h3>
-    <input type="number" id="age" placeholder="Vârsta" required />
-    <input type="text" id="preferedTime" placeholder="Perioada preferată de studiu" required />
-    <textarea id="tasks" placeholder="Detalii importante despre task-uri sau rutine" required></textarea>
-    <button type="submit" class="button">Salvează Preferințe</button>
-  </form>
-
-  <form id="planForm">
-    <h3>Generează un plan personalizat</h3>
-    <textarea id="planTasks" placeholder="Scrie task-urile pentru această săptămână..." required></textarea>
-    <button type="submit" class="button" id = "generatePlanButton">Generează planul pentru săptămâna asta</button>
-  </form>
-
-  <h2>Săptămâna ta</h2>
-  <div id="calendar" class="calendar-container"></div>
-  
-  <div id="taskModal" class="modal hidden">
-    <div class="modal-content">
-      <span id="closeModal" class="close">&times;</span>
-      <h3 id="modalTitle"></h3>
-      <p id="modalDescription"></p>
-      <p><strong>Durată:</strong> <span id="modalDuration"></span> minute</p>
-      <p><strong>Web:</strong> <span id="modalWeb"></span></p>
-      <p><strong>Cărți:</strong> <span id="modalBooks"></span></p>
-    </div>
-  </div>
-
-  
-  <h2>Activități și resurse</h2>
-  <div id="studyPlanContainer"></div>
-
-  <p id="displayPreferences"></p>
-
-  <script type="module" src="personalisedPlans.js"></script>
-</body>
+        <p>Adaugă ce ai de învățat și organizează următoarele șapte zile.</p>
+      </div>
+      <div class="split planner">
+        <div class="stack">
+          <form id="prefForm" style="display: none">
+            <small>01 / PROFIL</small>
+            <h2>Preferințe de studiu</h2>
+            <div class="pair">
+              <label
+                >Vârsta<input
+                  type="number"
+                  min="1"
+                  max="120"
+                  id="age"
+                  required /></label
+              ><label
+                >Interval preferat<input
+                  id="preferedTime"
+                  placeholder="După-amiaza"
+                  required
+              /></label>
+            </div>
+            <button type="submit">Salvează preferințele</button>
+          </form>
+          <form id="planForm">
+            <small>PLAN CU AI</small>
+            <h2>Ce ai de făcut?</h2>
+            <label
+              >Activități și termene<textarea
+                id="planTasks"
+                rows="7"
+                placeholder="Luni — seminar la baze de date&#10;Miercuri — recapitulare Java&#10;Vineri — test de probabilități"
+                required
+              ></textarea>
+            </label>
+            <button type="submit" id="generatePlanButton">
+              Generează planul →
+            </button>
+            <p id="planStatus" role="status"></p>
+          </form>
+        </div>
+        <section class="pane">
+          <div class="row">
+            <h2>Săptămâna ta</h2>
+            <div class="switch">
+              <button data-view="calendar" aria-pressed="true">Calendar</button
+              ><button data-view="studyPlanContainer" aria-pressed="false">
+                Listă
+              </button>
+            </div>
+          </div>
+          <p id="summary"></p>
+          <div id="calendar"></div>
+          <div id="studyPlanContainer" hidden></div>
+        </section>
+      </div>
+      <dialog id="taskModal">
+        <button id="closeModal" aria-label="Închide">×</button
+        ><small>ACTIVITATE</small>
+        <h2 id="modalTitle"></h2>
+        <p id="modalDescription"></p>
+        <p><span id="modalDuration"></span> minute</p>
+        <p>Web · <span id="modalWeb"></span></p>
+        <p>Cărți · <span id="modalBooks"></span></p>
+      </dialog>
+    </main>
+    <script type="module" src="/ui/sections.js"></script>
+    <script type="module" src="personalisedPlans.js"></script>
+  </body>
 </html>

@@ -56,6 +56,7 @@ function initTestForm() {
 
     const submit = form.querySelector("button");
     submit.disabled = true;
+    submit.textContent = "Se generează…";
     form.setAttribute("aria-busy", "true");
     try {
       const res = await requestAI("/.netlify/functions/generateTests", {
@@ -80,6 +81,7 @@ function initTestForm() {
       alert(err.message);
     } finally {
       submit.disabled = false;
+      submit.textContent = "Generează testul →";
       form.removeAttribute("aria-busy");
     }
   });
@@ -152,6 +154,7 @@ async function takeTest(title, questions) {
   form.appendChild(submitBtn);
 
   takeTestDiv.style.display = "block";
+  takeTestDiv.scrollTop = 0;
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -311,6 +314,14 @@ async function displayTestResultHistory() {
 
     const item = document.createElement("div");
     item.className = "score-item";
+    item.tabIndex = 0;
+    item.setAttribute("role", "button");
+    item.onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        item.click();
+      }
+    };
     item.style.cursor = "pointer";
     item.style.border = "1px solid transparent";
     item.style.transition = "border-color 0.3s ease";
@@ -338,18 +349,7 @@ function showTestResult(questions, title, score) {
       <h2 class="test-title">${escapeText(title)}</h2>
       </div>
       <div class = "generate-lesson-container" style="text-align: center; margin-top: 2rem;">
-      <button id="goToLectureBtn" style="
-      margin-top: 1.5rem;
-      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
-      color: white;
-      border: none;
-      padding: 1rem 2rem;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 4px 15px rgba(77, 142, 255, 0.3);
-      transition: var(--transition);
-    ">Crează o lecție pe baza testului</button>
+      <button id="goToLectureBtn">Creează o lecție pe baza testului</button>
     </div>
       <button class="close-test" onclick="document.querySelector('.takeTest').style.display='none'">×</button>
       
@@ -428,6 +428,7 @@ function showTestResult(questions, title, score) {
   };
 
   takeTestDiv.style.display = "block";
+  takeTestDiv.scrollTop = 0;
   takeTestDiv.scrollIntoView({ behavior: "smooth" });
 }
 
@@ -450,6 +451,7 @@ async function getLecture(data) {
     });
 
     const displayLessons = document.getElementById("lecturesDisplay");
+    if (!displayLessons.children.length) displayLessons.replaceChildren();
 
     const h2 = document.createElement("h2");
     h2.textContent = data.title;
@@ -486,7 +488,11 @@ async function loadAllLectures(all = false) {
     query(collection(db, "lectures"), ...constraints),
   );
   const displayLessons = document.getElementById("lecturesDisplay");
-  displayLessons.innerHTML = "<h3>Lecțiile tale</h3>";
+  displayLessons.textContent = snapshot.empty
+    ? "Deschide un rezultat pentru a crea o lecție de recapitulare."
+    : "";
+  document.getElementById("loadAllLecturesBtn").hidden =
+    all || snapshot.docs.length < 3;
   snapshot.forEach((doc) => {
     const { title, lesson } = doc.data();
     const button = document.createElement("button");
