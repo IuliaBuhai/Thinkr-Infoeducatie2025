@@ -19,32 +19,9 @@ import {
   limit,
 } from "https://www.gstatic.com/firebasejs/10.12.1/firebase-firestore.js";
 
-if (window.Chart && window.ChartDataLabels) Chart.register(ChartDataLabels);
-
 let currentUser = null;
-let today = new Date();
+const today = new Date();
 today.setHours(0, 0, 0, 0);
-
-let progressCircle =
-  window.ProgressBar &&
-  new ProgressBar.Circle("#goalProgressBar", {
-    color: "#4CAF50",
-    strokeWidth: 10,
-    trailWidth: 5,
-    easing: "easeInOut",
-    duration: 1400,
-    text: {
-      autoStyleContainer: false,
-    },
-    from: { color: "#ac4c4cff" },
-    to: { color: "#2a6f2cff" },
-    step: function (state, circle) {
-      circle.path.setAttribute("stroke", state.color);
-      let value = Math.round(circle.value() * 100);
-      circle.setText(`${value}%`);
-    },
-  });
-
 const greetingElement = document.getElementById("greeting");
 
 const logoutBtn = document.getElementById("logoutBtn");
@@ -52,73 +29,6 @@ const form = document.getElementById("StudyPlanForm");
 const loading = document.getElementById("loading");
 const output = document.getElementById("planOutput");
 const goalForm = document.getElementById("studyGoal");
-
-onAuthStateChanged(auth, async (user) => {
-  if (!user) {
-    return (window.location.href = "/auth/login.html");
-  }
-
-  currentUser = user;
-  logoutBtn.addEventListener("click", async () => {
-    try {
-      await signOut(auth);
-      window.location.href = "auth/login.html";
-    } catch (err) {
-      console.error("Eroare la deconectare:", err);
-      alert("Eroare la deconectare: " + err.message);
-    }
-  });
-  initPlansForm();
-  initTimerLogic();
-  addSession();
-
-  try {
-    let userSnap = await getDoc(doc(db, "users", user.uid));
-    if (!userSnap.exists()) {
-      const legacy = await getDocs(
-        query(
-          collection(db, "users"),
-          where("userId", "==", user.uid),
-          limit(1),
-        ),
-      );
-      userSnap = legacy.docs[0] ?? userSnap;
-    }
-    const userData = await getDoc(doc(db, "userData", user.uid));
-    if (userSnap.exists()) {
-      const { name = "Utilizator", username = "" } = userSnap.data();
-      greetingElement.textContent = `Bine ai venit, ${name} (${username})!`;
-    } else {
-      greetingElement.textContent = "Bine ai venit!";
-    }
-
-    if (!userData.exists()) {
-      await getDataFromUser();
-    }
-
-    const panels = [
-      displayPlansHistory,
-      displaySessionsHistory,
-      updateProgressChart,
-      loadTagSuggestions,
-      loadTitleSuggestions,
-      drawTimeDistributionChart,
-      drawWeeklyChart,
-      renderHeatmap,
-      displayXp,
-      displayStreak,
-    ];
-    const results = await Promise.allSettled(
-      panels.map(async (panel) => panel()),
-    );
-    if (results.some((result) => result.status === "rejected")) showFailure();
-  } catch (error) {
-    console.error(error);
-    showFailure();
-  }
-
-  hideLoader();
-});
 
 function hideLoader() {
   const loader = document.getElementById("loader");
@@ -283,6 +193,17 @@ function displayFormattedPlan(plan) {
   });
 }
 
+function emptyState(container, title, hint, icon = "") {
+  const box = document.createElement("div");
+  box.className = "placeholder " + icon;
+  const label = document.createElement("strong");
+  label.textContent = title;
+  const caption = document.createElement("p");
+  caption.textContent = hint;
+  box.append(label, caption);
+  container.replaceChildren(box);
+}
+
 async function displayPlansHistory() {
   const plans = query(
     collection(db, "studyPlans"),
@@ -294,9 +215,15 @@ async function displayPlansHistory() {
   const snapshot = await getDocs(plans);
   const displayHistory = document.getElementById("displayHistory");
   displayHistory.innerHTML = "";
+  el("searchForm").hidden = snapshot.empty;
+  el("noMatches").hidden = true;
 
   if (snapshot.empty) {
-    displayHistory.innerHTML = "<p>Nu există planuri în istoric.</p>";
+    emptyState(
+      displayHistory,
+      "Niciun plan salvat",
+      "Completează formularul de studiu pentru a genera primul plan.",
+    );
     return;
   }
 
@@ -340,7 +267,13 @@ async function displaySessionsHistory() {
 
   const snapshot = await getDocs(sessions);
   const displaySessHistory = document.getElementById("displaySessions");
-  displaySessHistory.innerHTML = "";
+  displaySessHistory.replaceChildren();
+  if (snapshot.empty)
+    return emptyState(
+      displaySessHistory,
+      "Nicio sesiune salvată",
+      "Pornește cronometrul sau adaugă manual timpul de studiu.",
+    );
   const dl = document.createElement("dl");
   dl.className = "sessHistory";
 
@@ -356,7 +289,7 @@ async function displaySessionsHistory() {
     sec = seconds % 60;
 
     result = `${hours.toString().padStart(2, "0")}:${mins.toString().padStart(2, "0")}:${sec.toString().padStart(2, "0")}`;
-    dt.innerHTML = `<b>${escapeText(data.tag)}</b> ->${escapeText(data.title)}(<span class="duration">${result}</span> ) `;
+    dt.innerHTML = `<b>${escapeText(data.tag)}</b> · ${escapeText(data.title)}(<span class="duration">${result}</span> ) `;
 
     const description = data.description ? data.description : "";
     dd.textContent = `${description}`;
@@ -374,7 +307,7 @@ async function refreshActivity() {
     updateProgressChart,
     loadTagSuggestions,
     loadTitleSuggestions,
-    drawTimeDistributionChart,
+
     drawWeeklyChart,
     renderHeatmap,
     displayXp,
@@ -387,95 +320,176 @@ async function refreshActivity() {
   if (results.some((result) => result.status === "rejected")) showFailure();
 }
 
+let timerActive = false,
+  pomodoroActive = false;
 function initTimerLogic() {
-  const timeDisplay = document.getElementById("time");
-  const startBtn = document.getElementById("startBtn");
-  const pauseBtn = document.getElementById("pauseBtn");
-  const submitBtn = document.getElementById("stopBtn");
-  const resetBtn = document.getElementById("resetBtn");
-
-  let seconds = 0;
-  let running = false;
-  let intervalId;
-  let breaks = 0;
-  let rounds = 0;
-
-  startBtn.addEventListener("click", (e) => {
-    e.preventDefault();
-    if (!running) {
-      rounds += 1;
-      running = true;
-      intervalId = setInterval(() => {
-        seconds++;
-        updateTimeDisplay();
-      }, 1000);
+  let elapsed = 0,
+    started = 0,
+    interval,
+    rounds = 0,
+    breaks = 0;
+  function render() {
+    el("time").textContent = formatTime(
+      Math.floor((elapsed + (started ? Date.now() - started : 0)) / 1000),
+    );
+  }
+  function pause() {
+    if (started) elapsed += Date.now() - started;
+    started = 0;
+    clearInterval(interval);
+    render();
+  }
+  function reset() {
+    pause();
+    elapsed = rounds = breaks = 0;
+    timerActive = false;
+    render();
+    notice("");
+  }
+  el("startBtn").onclick = () => {
+    if (started) return;
+    timerActive = true;
+    started = Date.now();
+    rounds++;
+    interval = setInterval(render, 250);
+    notice("Sesiune în curs");
+  };
+  el("pauseBtn").onclick = () => {
+    if (started) {
+      pause();
+      breaks++;
+      notice("În pauză");
     }
-  });
-
-  pauseBtn.addEventListener("click", (e) => {
+  };
+  el("resetBtn").onclick = reset;
+  el("clock").onsubmit = async (e) => {
     e.preventDefault();
-    if (!running) return;
-    running = false;
-    breaks += 1;
-    clearInterval(intervalId);
-  });
-
-  submitBtn.addEventListener("click", async (e) => {
-    e.preventDefault();
-    running = false;
-    clearInterval(intervalId);
-    if (!seconds) return;
-    startBtn.disabled = true;
-    submitBtn.disabled = true;
-    resetBtn.disabled = true;
-    try {
-      const title = document.getElementById("sessionTitle").value.trim();
-      const description = document
-        .getElementById("sessionDescription")
-        .value.trim();
-      const tag = document.getElementById("sessionTag").value.trim();
-
-      await addDoc(collection(db, "studySessions"), {
-        userId: currentUser.uid,
-        createdAt: new Date(),
+    pause();
+    const seconds = Math.floor(elapsed / 1000);
+    if (!seconds) return notice("Pornește cronometrul înainte de salvare.");
+    await saveFocus(
+      {
         seconds,
-        title,
-        description,
-        tag,
+        title: el("sessionTitle").value.trim() || "Sesiune de studiu",
+        description: el("sessionDescription").value.trim(),
+        tag: el("sessionTag").value.trim() || "Altele",
         breaks,
         rounds,
-      });
-
-      seconds = rounds = breaks = 0;
-      await refreshActivity();
-      alert("Sesiune încheiată, felicitări! Acum e timpul pentru o pauză");
-      timeDisplay.textContent = "00:00:00";
-    } catch {
-      alert("Sesiunea nu a fost salvată. Încearcă din nou.");
-    } finally {
-      startBtn.disabled = submitBtn.disabled = resetBtn.disabled = false;
-    }
-  });
-
-  resetBtn.addEventListener("click", (e) => {
-    e.preventDefault();
-    running = false;
-    clearInterval(intervalId);
-    seconds = rounds = breaks = 0;
-    timeDisplay.textContent = "00:00:00";
-    startBtn.disabled = false;
-    submitBtn.disabled = false;
-  });
-
-  function updateTimeDisplay() {
-    let hours = Math.floor(seconds / 3600);
-    let mins = Math.floor((seconds % 3600) / 60);
-    let sec = seconds % 60;
-
-    const result = `${hours.toString().padStart(2, "0")}:${mins.toString().padStart(2, "0")}:${sec.toString().padStart(2, "0")}`;
-    timeDisplay.textContent = result;
+      },
+      () => {
+        reset();
+        el("clock").reset();
+      },
+    );
+  };
+}
+async function saveFocus(data, reset) {
+  const buttons = document.querySelectorAll(".focus button");
+  buttons.forEach((b) => (b.disabled = true));
+  try {
+    await addDoc(collection(db, "studySessions"), {
+      ...data,
+      userId: currentUser.uid,
+      createdAt: new Date(),
+    });
+    reset();
+    notice("Sesiune salvată · " + duration(data.seconds));
+    await refreshActivity();
+  } catch {
+    notice("Nu am putut salva sesiunea. Încearcă din nou.");
+  } finally {
+    buttons.forEach((b) => (b.disabled = false));
   }
 }
+const inputs = [el("minutes"), el("breakMinutes"), el("cycles")];
+let round = 1,
+  rest = false,
+  left = 1500,
+  worked = 0,
+  intervalId,
+  lastTick;
+function renderPomodoro() {
+  const sec = Math.ceil(left);
+  el("timePomodoro").textContent =
+    String(Math.floor(sec / 60)).padStart(2, "0") +
+    ":" +
+    String(sec % 60).padStart(2, "0");
+}
+function pausePomodoro() {
+  clearInterval(intervalId);
+  intervalId = null;
+}
+function resetPomodoro() {
+  pausePomodoro();
+  pomodoroActive = false;
+  round = 1;
+  worked = 0;
+  rest = false;
+  inputs.forEach((i) => (i.disabled = false));
+  left = Number(inputs[0].value) * 60;
+  renderPomodoro();
+  notice("");
+}
+inputs[0].oninput = resetPomodoro;
+async function savePomodoro() {
+  pausePomodoro();
+  if (worked < 1) return notice("Nu ai încă timp de studiu de salvat.");
+  await saveFocus(
+    {
+      seconds: Math.floor(worked),
+      title: "Sesiune Pomodoro",
+      tag: "Pomodoro",
+      description: "Runda " + round,
+      rounds: round,
+      breaks: round - 1,
+    },
+    resetPomodoro,
+  );
+}
+function tick() {
+  const now = Date.now();
+  let delta = Math.max(0, (now - lastTick) / 1000);
+  lastTick = now;
+  while (delta > 0) {
+    const used = Math.min(delta, left);
+    delta -= used;
+    left -= used;
+    if (!rest) worked += used;
+    if (left <= 0) {
+      if (!rest && round >= Number(inputs[2].value)) {
+        renderPomodoro();
+        savePomodoro();
+        return;
+      }
+      if (rest) round++;
+      rest = !rest;
+      left = Number(inputs[rest ? 1 : 0].value) * 60;
+    }
+  }
+  renderPomodoro();
+  notice(
+    (rest ? "Pauză" : "Studiu") +
+      " · Runda " +
+      round +
+      " din " +
+      inputs[2].value,
+  );
+}
+el("startBtnPomodoro").onclick = () => {
+  if (intervalId || inputs.some((i) => !i.reportValidity())) return;
+  if (left <= 0) return notice("Salvează sau resetează sesiunea.");
+  pomodoroActive = true;
+  inputs.forEach((i) => (i.disabled = true));
+  lastTick = Date.now();
+  intervalId = setInterval(tick, 250);
+  tick();
+};
+el("pauseBtnPomodoro").onclick = () => {
+  pausePomodoro();
+  notice("Cronometru oprit temporar");
+};
+el("stopBtnPomodoro").onclick = savePomodoro;
+el("resetBtnPomodoro").onclick = resetPomodoro;
 
 goalForm.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -591,329 +605,139 @@ async function loadTitleSuggestions() {
   });
 }
 
+function el(id) {
+  return document.getElementById(id);
+}
+el("date").textContent = new Date().toLocaleDateString("ro-RO", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+});
+el("menu").onclick = () =>
+  el("menu").setAttribute(
+    "aria-expanded",
+    el("menu").getAttribute("aria-expanded") !== "true",
+  );
+const modes = [...document.querySelectorAll(".modes button")];
+modes.forEach(
+  (b, index) =>
+    (b.onclick = () => {
+      if (timerActive || pomodoroActive)
+        return notice(
+          "Oprește sau salvează sesiunea înainte de a schimba modul.",
+        );
+      notice("");
+      modes.forEach((button, i) => {
+        button.setAttribute("aria-pressed", i === index);
+        el("modes").children[i].hidden = i !== index;
+      });
+    }),
+);
+function notice(text) {
+  el("status").textContent = text;
+}
+function duration(sec) {
+  const min = Math.floor(sec / 60);
+  if (min >= 60 && min % 60 === 0) return min / 60 + " h";
+  return min >= 60
+    ? Math.floor(min / 60) + " h " + (min % 60) + " min"
+    : min
+      ? min + " min"
+      : sec + " s";
+}
 async function updateProgressChart() {
-  try {
-    const todayStudyTime = await getTodayStudyTime();
-    const goalToday = query(
-      collection(db, "studyGoal"),
-      where("userId", "==", currentUser.uid),
-      orderBy("date", "desc"),
-      limit(1),
-    );
-
-    const snapshot = await getDocs(goalToday);
-
-    if (snapshot.empty) {
-      console.warn("No study goal found for today.");
-      progressCircle?.set(0);
-      document.getElementById("goalProgressLabel").textContent = "0%";
-      document.getElementById("progressText").textContent =
-        "Nu ai setat un obiectiv";
-      document.getElementById("progressText").style.color =
-        "var(--text-secondary)";
-      document.getElementById("progressComparison").textContent = "";
-      return;
-    }
-
-    const goalData = snapshot.docs[0].data();
-    const goal = goalData.goal || 1;
-    const progress = Math.min(todayStudyTime / goal, 1);
-
-    const weekAgo = new Date();
-    weekAgo.setDate(weekAgo.getDate() - 7);
-    const prevWeekGoal = await getDocs(
+  const [total, goals] = await Promise.all([
+    getTodayStudyTime(),
+    getDocs(
       query(
         collection(db, "studyGoal"),
         where("userId", "==", currentUser.uid),
-        where("date", ">=", weekAgo),
-        where("date", "<", today),
         orderBy("date", "desc"),
         limit(1),
       ),
-    );
-
-    let comparisonText = "";
-    if (!prevWeekGoal.empty) {
-      const prevGoal = prevWeekGoal.docs[0].data().goal;
-      const difference = ((todayStudyTime - prevGoal) / prevGoal) * 100;
-      comparisonText =
-        difference >= 0
-          ? `+${Math.round(difference)}% față de săptămâna trecută`
-          : `${Math.round(difference)}% față de săptămâna trecută`;
-    }
-
-    document.getElementById("progressComparison").textContent = comparisonText;
-
-    progressCircle?.animate(progress, {
-      duration: 1500,
-      step: (state, circle) => {
-        const value = Math.round(circle.value() * 100);
-        document.getElementById("goalProgressLabel").textContent = `${value}%`;
-
-        const progressText = document.getElementById("progressText");
-        if (value < 30) {
-          progressText.textContent = "Începe să studiezi";
-          progressText.style.color = "var(--danger)";
-        } else if (value < 70) {
-          progressText.textContent = "Continuă așa!";
-          progressText.style.color = "var(--warning)";
-        } else {
-          progressText.textContent = "Excelent!";
-          progressText.style.color = "var(--success)";
-        }
-      },
-    });
-  } catch (error) {
-    console.error("Error updating progress chart:", error);
-  }
+    ),
+  ]);
+  const goal = goals.docs[0]?.data().goal || 0;
+  const pct = goal ? Math.min(100, Math.floor((total * 100) / goal)) : 0;
+  el("ring").style.setProperty("--progress", pct + "%");
+  el("ring").classList.toggle("unset", !goal);
+  el("percent").parentElement.hidden = !goal;
+  el("percent").textContent = pct + "%";
+  el("todayTime").textContent =
+    !goal && !total
+      ? "Niciun obiectiv setat"
+      : duration(total) + (goal ? " din " + duration(goal) : " astăzi");
+  el("remaining").textContent = !goal
+    ? "Alege cât timp vrei să studiezi."
+    : total >= goal
+      ? "Ai atins obiectivul de azi!"
+      : "Mai ai " + duration(goal - total) + " până la obiectiv.";
+  if (goal) el("timeGoal").value = formatTime(goal).slice(0, 5);
 }
-
-async function drawTimeDistributionChart() {
-  try {
-    document.getElementById("distributionLoader").style.display = "flex";
-
-    const todayStart = new Date();
-    todayStart.setHours(0, 0, 0, 0);
-    const tomorrowStart = new Date(todayStart);
-    tomorrowStart.setDate(tomorrowStart.getDate() + 1);
-
-    const sessionsToday = await getDocs(
-      query(
-        collection(db, "studySessions"),
-        where("userId", "==", currentUser.uid),
-        where("createdAt", ">=", todayStart),
-        where("createdAt", "<", tomorrowStart),
-      ),
-    );
-
-    const tagDurations = {};
-    sessionsToday.forEach((doc) => {
-      const data = doc.data();
-      const tag = data.tag || "Altele";
-      tagDurations[tag] = (tagDurations[tag] || 0) + (data.seconds || 0);
-    });
-
-    const labels = Object.keys(tagDurations);
-    const data = Object.values(tagDurations).map((sec) =>
-      (sec / 60).toFixed(1),
-    );
-
-    const generateColors = (count) => {
-      const colors = [];
-      const hueStep = 360 / count;
-      for (let i = 0; i < count; i++) {
-        colors.push(`hsl(${i * hueStep}, 70%, 60%)`);
-      }
-      return colors;
-    };
-
-    const ctx = document
-      .getElementById("timeDistributionChart")
-      .getContext("2d");
-    if (window.timeChart) window.timeChart.destroy();
-
-    window.timeChart = new Chart(ctx, {
-      type: "doughnut",
-      data: {
-        labels: labels,
-        datasets: [
-          {
-            data: data,
-            backgroundColor: generateColors(labels.length),
-            borderWidth: 0,
-            hoverOffset: 10,
-          },
-        ],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: "70%",
-        plugins: {
-          legend: {
-            position: "right",
-            labels: {
-              color: "var(--text-primary)",
-              padding: 20,
-              font: {
-                family: "Inter",
-              },
-              usePointStyle: true,
-            },
-          },
-          tooltip: {
-            callbacks: {
-              label: (context) => {
-                const total = context.dataset.data.reduce(
-                  (a, b) => a + parseFloat(b),
-                  0,
-                );
-                const value = parseFloat(context.raw);
-                const percentage = Math.round((value / total) * 100);
-                return `${context.label}: ${value} min (${percentage}%)`;
-              },
-            },
-          },
-          datalabels: {
-            formatter: (value, context) => {
-              const total = context.chart.data.datasets[0].data.reduce(
-                (a, b) => a + parseFloat(b),
-                0,
-              );
-              const percentage = Math.round((value / total) * 100);
-              return `${percentage}%`;
-            },
-            color: "white",
-            font: {
-              weight: "bold",
-            },
-          },
-        },
-        animation: {
-          animateScale: true,
-          animateRotate: true,
-        },
-      },
-      plugins: [ChartDataLabels],
-    });
-  } catch (error) {
-    console.error("Error drawing time distribution chart:", error);
-  } finally {
-    document.getElementById("distributionLoader").style.display = "none";
-  }
-}
-
 async function drawWeeklyChart() {
-  console.log("drawWeeklyChart creat:", new Date().toISOString());
-  try {
-    document.getElementById("weeklyLoader").style.display = "flex";
-
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const weekStart = new Date(today);
-    weekStart.setDate(weekStart.getDate() - 6);
-
-    const sessions = await getDocs(
-      query(
-        collection(db, "studySessions"),
-        where("userId", "==", currentUser.uid),
-        where("createdAt", ">=", weekStart),
-        where(
-          "createdAt",
-          "<",
-          new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1),
-        ),
-      ),
+  const now = new Date();
+  const first = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+  const sessions = await getDocs(
+    query(
+      collection(db, "studySessions"),
+      where("userId", "==", currentUser.uid),
+      where("createdAt", ">=", first),
+    ),
+  );
+  const days = Array(7).fill(0),
+    subjects = new Map();
+  const dates = days.map((_, i) => localDay(first, i));
+  sessions.forEach((doc) => {
+    const data = doc.data(),
+      day = dates.indexOf(localDay(data.createdAt.toDate()));
+    if (day < 0) return;
+    const seconds = Number(data.seconds) || 0,
+      subject = data.tag || "Altele";
+    days[day] += seconds;
+    if (day === 6)
+      subjects.set(subject, (subjects.get(subject) || 0) + seconds);
+  });
+  const sum = days.reduce((a, b) => a + b, 0);
+  el("weekTotal").textContent = sum ? duration(sum) : "";
+  el("week").replaceChildren();
+  if (!sum)
+    emptyState(
+      el("week"),
+      "Nicio sesiune în ultimele 7 zile",
+      "După prima sesiune vei vedea aici timpul de studiu pe zile.",
+      "bars",
     );
-
-    const dailyTotals = {};
-    for (let i = 0; i < 7; i++) {
-      const date = new Date(today);
-      date.setDate(date.getDate() - i);
-      const dateKey = date.toLocaleDateString("ro-RO", {
-        weekday: "short",
-        day: "numeric",
-      });
-      dailyTotals[dateKey] = 0;
-    }
-
-    sessions.forEach((doc) => {
-      const sessionDate = doc.data().createdAt.toDate();
-      const dateKey = sessionDate.toLocaleDateString("ro-RO", {
-        weekday: "short",
-        day: "numeric",
-      });
-      dailyTotals[dateKey] += doc.data().seconds || 0;
+  else
+    days.forEach((sec, i) => {
+      const column = document.createElement("div"),
+        bar = document.createElement("i");
+      const d = new Date(first);
+      d.setDate(d.getDate() + i);
+      bar.style.height = (120 * sec) / Math.max(1, ...days) + "px";
+      column.title = d.toLocaleDateString("ro-RO") + " · " + duration(sec);
+      column.append(
+        Math.round(sec / 60) + "m",
+        bar,
+        d.toLocaleDateString("ro-RO", { weekday: "short" }),
+      );
+      el("week").append(column);
     });
-
-    const labels = [];
-    const data = [];
-    for (let i = 6; i >= 0; i--) {
-      const date = new Date(today);
-      date.setDate(date.getDate() - i);
-      const dateKey = date.toLocaleDateString("ro-RO", {
-        weekday: "short",
-        day: "numeric",
-      });
-      labels.push(dateKey);
-      data.push((dailyTotals[dateKey] / 60).toFixed(1));
-    }
-
-    const ctx = document.getElementById("weeklyStudyChart").getContext("2d");
-    if (window.weeklyChart) window.weeklyChart.destroy();
-
-    window.weeklyChart = new Chart(ctx, {
-      type: "bar",
-      data: {
-        labels: labels,
-        datasets: [
-          {
-            label: "Ore de studiu",
-            data: data,
-            backgroundColor: (context) => {
-              const chart = context.chart;
-              const { ctx, chartArea } = chart;
-              if (!chartArea) return;
-
-              const gradient = ctx.createLinearGradient(
-                0,
-                chartArea.bottom,
-                0,
-                chartArea.top,
-              );
-              gradient.addColorStop(0, "rgba(77, 142, 255, 0.2)");
-              gradient.addColorStop(1, "rgba(77, 142, 255, 0.8)");
-              return gradient;
-            },
-            borderColor: "rgba(77, 142, 255, 1)",
-            borderWidth: 1,
-            borderRadius: 6,
-          },
-        ],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        scales: {
-          y: {
-            beginAtZero: true,
-            grid: {
-              color: "rgba(255, 255, 255, 0.05)",
-            },
-            ticks: {
-              color: "var(--text-secondary)",
-              callback: (value) => `${value} min`,
-            },
-          },
-          x: {
-            grid: {
-              display: false,
-            },
-            ticks: {
-              color: "var(--text-secondary)",
-            },
-          },
-        },
-        plugins: {
-          legend: {
-            display: false,
-          },
-          tooltip: {
-            callbacks: {
-              label: (context) => {
-                const hours = (context.raw / 60).toFixed(1);
-                return `${hours} ore`;
-              },
-            },
-          },
-        },
-        animation: false,
-      },
-    });
-  } catch (error) {
-    console.error("Error drawing weekly chart:", error);
-  } finally {
-    document.getElementById("weeklyLoader").style.display = "none";
+  el("subjects").replaceChildren();
+  if (!subjects.size)
+    emptyState(
+      el("subjects"),
+      "Nicio materie studiată azi",
+      "Salvează o sesiune cu numele materiei pentru a vedea timpul alocat.",
+      "circle",
+    );
+  for (const [name, sec] of [...subjects].sort((a, b) => b[1] - a[1])) {
+    const row = document.createElement("div");
+    row.innerHTML =
+      '<div class="line"><span></span><b></b></div><div class="track"><i></i></div>';
+    row.querySelector("span").textContent = name;
+    row.querySelector("b").textContent = duration(sec);
+    row.querySelector("i").style.width = (100 * sec) / (days[6] || 1) + "%";
+    el("subjects").append(row);
   }
 }
 
@@ -948,6 +772,9 @@ async function renderHeatmap() {
         (sessionsByDate[dateKey] || 0) + (doc.data().seconds || 0);
     });
 
+    el("heatHint").hidden = Object.values(sessionsByDate).some(
+      (value) => value > 0,
+    );
     for (let week = 0; week < 12; week++) {
       const weekDiv = document.createElement("div");
       weekDiv.style.display = "block";
@@ -960,6 +787,8 @@ async function renderHeatmap() {
 
         const dayDiv = document.createElement("div");
         dayDiv.className = "heatmap-day";
+        dayDiv.title =
+          date.toLocaleDateString("ro-RO") + " · " + minutes + " min";
 
         let intensity;
         if (minutes === 0) intensity = 0;
@@ -968,7 +797,9 @@ async function renderHeatmap() {
         else if (minutes < 120) intensity = 3;
         else intensity = 4;
 
-        dayDiv.style.backgroundColor = `rgba(77, 142, 255, ${0.2 + intensity * 0.2})`;
+        dayDiv.style.backgroundColor = !minutes
+          ? "#35364c"
+          : `rgba(110, 231, 197, ${0.2 + intensity * 0.2})`;
         dayDiv.setAttribute(
           "data-tooltip",
           `${date.toLocaleDateString("ro-RO")}: ${minutes} minute`,
@@ -1012,8 +843,7 @@ async function displayXp() {
   const xpElement = document.getElementById("xp");
   const xp = await getXp();
   getBadges(xp);
-  xpElement.innerHTML = `<img src="xp.png" class="xpImg" /> ${xp}XP`;
-
+  xpElement.textContent = xp + " XP";
   await storeXp(xp);
 }
 
@@ -1086,149 +916,11 @@ async function displayStreak() {
     }
   }
 
-  displayStr.innerHTML = `<img src="streak.png" class="streakImg" /> ${streak}`;
+  displayStr.textContent =
+    streak + (streak === 1 ? " zi" : " zile") + " la rând";
 }
-
-let pomodoroInstance = null;
-
-function updatePomodoroDisplay(seconds) {
-  const mins = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-  document.getElementById("timePomodoro").textContent =
-    `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-}
-
-function startPomodoro(focusMinutes, breakMinutes, cycles) {
-  if (pomodoroInstance) {
-    alert(
-      "Pomodoro deja început sau inițializat, te rog să resetezi sau să continui sesiunea curentă",
-    );
-    return;
-  }
-
-  let remainingSeconds = focusMinutes * 60;
-  let running = false;
-  let timer = null;
-  let isBreak = false;
-  let currentCycle = 1;
-  let totalFocusSeconds = 0;
-  let breaks = 0;
-  let rounds = 0;
-  let averageBreak = 0;
-  let averageRounds = 0;
-  let timerBreak = null;
-  let runningBreak = 0;
-
-  const startBtn = document.getElementById("startBtnPomodoro");
-  const pauseBtn = document.getElementById("pauseBtnPomodoro");
-  const stopBtn = document.getElementById("stopBtnPomodoro");
-  const resetBtn = document.getElementById("resetBtnPomodoro");
-
-  async function updateAndStoreSession() {
-    if (totalFocusSeconds >= 60) {
-      await addDoc(collection(db, "studySessions"), {
-        userId: currentUser.uid,
-        createdAt: new Date(),
-        seconds: totalFocusSeconds,
-        title: "Sesiune Pomodoro",
-        description: `Pomodoro completat cu ${cycles} runde în  ${focusMinutes} minute`,
-        tag: "Pomodoro",
-        breaks: breaks,
-        rounds: rounds,
-      });
-      await refreshActivity();
-    }
-  }
-
-  async function startTimer() {
-    if (!running) {
-      running = true;
-      timer = setInterval(() => {
-        if (remainingSeconds > 0) {
-          remainingSeconds--;
-          if (!isBreak) totalFocusSeconds++;
-          updatePomodoroDisplay(remainingSeconds);
-        } else {
-          if (!isBreak) {
-            isBreak = true;
-            remainingSeconds = breakMinutes * 60;
-            alert("E timul pentru o pauză! Relaxează-te puțin");
-          } else {
-            currentCycle++;
-            if (currentCycle > cycles) {
-              clearInterval(timer);
-              running = false;
-              alert("Pomodoro complet! E timul pentru o pauză lungă");
-              updateAndStoreSession();
-              pomodoroInstance = null;
-            } else {
-              isBreak = false;
-              remainingSeconds = focusMinutes * 60;
-              alert(`Runda ${currentCycle} începe. Timpul să te foocusezi!`);
-            }
-          }
-        }
-      }, 1000);
-    }
-  }
-
-  startBtn.addEventListener("click", (e) => {
-    e.preventDefault();
-    rounds += 1;
-    runningBreak = false;
-    startTimer();
-  });
-
-  pauseBtn.addEventListener("click", (e) => {
-    e.preventDefault();
-    running = false;
-    runningBreak = true;
-
-    breaks += 1;
-    clearInterval(timer);
-  });
-
-  stopBtn.addEventListener("click", async (e) => {
-    e.preventDefault();
-    running = false;
-    clearInterval(timer);
-    await updateAndStoreSession();
-    alert("Sesiune pomodoro oprită");
-    pomodoroInstance = null;
-  });
-
-  resetBtn.addEventListener("click", (e) => {
-    e.preventDefault();
-    running = false;
-    clearInterval(timer);
-    remainingSeconds = focusMinutes * 60;
-    isBreak = false;
-    currentCycle = 1;
-    totalFocusSeconds = 0;
-    updatePomodoroDisplay(remainingSeconds);
-    alert("Resetare pomodoro");
-  });
-
-  pomodoroInstance = {
-    startTimer,
-    pause: () => clearInterval(timer),
-    reset: () => clearInterval(timer),
-  };
-}
-
-document.getElementById("setPomodoro").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const focusMinutes = parseInt(document.getElementById("minutes").value, 10);
-  const breakMinutes = parseInt(
-    document.getElementById("breakMinutes").value,
-    10,
-  );
-  const cycles = parseInt(document.getElementById("cycles").value, 10);
-
-  startPomodoro(focusMinutes, breakMinutes, cycles);
-});
-
 function getBadges(xp) {
+  el("badgeHint").hidden = xp >= 3;
   const xp3 = document.getElementById("xp3");
   const xp10 = document.getElementById("xp10");
   const xp30 = document.getElementById("xp30");
@@ -1286,9 +978,80 @@ function filterPlans() {
     row.hidden = !row.textContent.toLocaleLowerCase("ro").includes(term);
     row.nextElementSibling.hidden = row.hidden;
   });
+  el("noMatches").hidden =
+    !term ||
+    !document.querySelector("#displayHistory dt") ||
+    !!document.querySelector("#displayHistory dt:not([hidden])");
 }
 document.getElementById("searchForm").onsubmit = (event) => {
   event.preventDefault();
   filterPlans();
 };
 document.getElementById("searchPlan").oninput = filterPlans;
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    return (window.location.href = "/auth/login.html");
+  }
+
+  currentUser = user;
+  logoutBtn.addEventListener("click", async () => {
+    try {
+      await signOut(auth);
+      window.location.href = "auth/login.html";
+    } catch (err) {
+      console.error("Eroare la deconectare:", err);
+      alert("Eroare la deconectare: " + err.message);
+    }
+  });
+  initPlansForm();
+  initTimerLogic();
+  addSession();
+
+  try {
+    let userSnap = await getDoc(doc(db, "users", user.uid));
+    if (!userSnap.exists()) {
+      const legacy = await getDocs(
+        query(
+          collection(db, "users"),
+          where("userId", "==", user.uid),
+          limit(1),
+        ),
+      );
+      userSnap = legacy.docs[0] ?? userSnap;
+    }
+    const userData = await getDoc(doc(db, "userData", user.uid));
+    if (userSnap.exists()) {
+      const { name = "Utilizator", username = "" } = userSnap.data();
+      greetingElement.textContent = `Bună, ${name.split(" ")[0]}!`;
+    } else {
+      greetingElement.textContent = "Bine ai venit!";
+    }
+
+    if (!userData.exists()) {
+      await getDataFromUser();
+    }
+
+    const panels = [
+      displayPlansHistory,
+      displaySessionsHistory,
+      updateProgressChart,
+      loadTagSuggestions,
+      loadTitleSuggestions,
+
+      drawWeeklyChart,
+      renderHeatmap,
+      displayXp,
+      displayStreak,
+    ];
+    const results = await Promise.allSettled(
+      panels.map(async (panel) => panel()),
+    );
+    if (results.some((result) => result.status === "rejected")) showFailure();
+  } catch (error) {
+    console.error(error);
+    showFailure();
+  }
+
+  hideLoader();
+});
