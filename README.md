@@ -1,155 +1,82 @@
-<img width="1024" height="1024" alt="logo" src="https://github.com/user-attachments/assets/ad141bb9-041d-4393-b9f6-3e1fc397ce04" />
+# ThinkR
 
-## 🧠 Thinkr – Platformă inteligentă de dezvoltare personală
+**A Romanian-language study planner built for InfoEducație 2025** · Iulia Buhai
 
-Thinkr este o aplicație web completă, centrată pe utilizator, care își propune să sprijine dezvoltarea personală prin planificare ghidată, urmărirea progresului și acces la conținut educațional de calitate. Creată cu gândul la tineri, Thinkr combină simplitatea cu inteligența tehnologică, oferind o alternativă eficientă la metodele tradiționale de gestionare a obiectivelor și timpului.
+A student preparing for a computer science test can turn a chapter into daily tasks, time a study session, then practice with ten questions. ThinkR keeps the plan, study history and quiz results together so the student can decide what to review next.
 
----
+![ThinkR desktop preview showing the binary search study plan](docs/desktop.png)
 
-## 🧩 Problema identificată
+## Try a session in one minute
 
-În era digitală, mulți tineri se confruntă cu:
-- Lipsa clarității în stabilirea obiectivelor personale
-- Dificultăți în organizarea timpului și a priorităților
-- Lipsa unei surse de conținut educativ, structurat și personalizat
-- Distrageri continue care afectează motivația și productivitatea
+Run the following command from the project root and open [the local demo](http://127.0.0.1:8412/#demo).
 
-**Thinkr vine să adreseze aceste nevoi, oferind o platformă prietenoasă, clară și adaptivă.**
+```sh
+python -m http.server 8412 --bind 127.0.0.1
+```
 
----
+1. Check **Urmărește pașii pe hârtie** to update the progress bar.
+2. Select **Începe sesiunea**, then **Pauză** to try the focus timer.
+3. Choose **Treci la test**. Try a wrong answer, then choose **Să fie sortat** to see why sorting matters.
+4. Choose **Reia demo** to reset the example.
 
-## 🌟 Ce este Thinkr?
+The sample uses fixed data in memory. It needs no credentials and makes no AI calls. For a single-file version you can open directly in a browser, run `npm run build` and open `dist/ThinkR-Demo.html`.
 
-Thinkr este:
-- Un ghid personal digital pentru dezvoltare
-- Un sistem de planificare adaptiv, bazat pe alegeri personale
-- O sursă de articole și informații practice
-- Un dashboard inteligent care ajută utilizatorul să își vizualizeze progresul
+[Mobile preview](docs/mobile.png) · [Original competition documentation in Romanian](Documentatie_ThinkR.pdf)
 
----
+## Signed-in experience
 
-## 🔑 Funcționalități în detaliu
+| Area | What a student can do |
+| --- | --- |
+| Dashboard | Generate a topic plan, reopen the last five plans, log sessions and set a daily goal. |
+| Activity | Compare seven days of study, explore a 12-week heatmap, and earn XP and streaks. |
+| Weekly planner | Schedule tasks using preferences and past session lengths, then open a task for details and resources. |
+| Practice | Generate ten multiple-choice questions, review mistakes and request a follow-up lesson from quiz history. |
+| Library | Read Romanian PDF guides and complete the study preferences questionnaire. |
 
-### ✅ Autentificare securizată
-- Realizată prin Firebase Authentication (Email & Parolă)
-- Persistență între sesiuni
-- Resetare parolă integrată
+## Architecture
 
-### 🧠 Planuri de dezvoltare personalizate
-- Utilizatorul alege teme precum:
-  - Organizare
-  - Focus
-  - Echilibru viață-personală
-  - Productivitate
-- În funcție de alegere, Thinkr generează articole și task-uri specifice
+```mermaid
+flowchart TD
+  Home[Landing page] --> Demo[In-memory demo]
+  Home --> App[Browser modules]
+  App --> Auth[Firebase Authentication]
+  App --> DB[(Cloud Firestore)]
+  App -->|ID token and study prompt| API[Netlify Functions]
+  API -->|Verify token| Keys[Google public keys]
+  API -->|Server-side API key| AI[OpenAI]
+  AI --> Validate[Response validation]
+  Validate --> App
+```
 
-### 📊 Dashboard de progres
-- Oferă o imagine de ansamblu asupra progresului:
-  - Ce planuri sunt active
-  - Câte articole au fost parcurse
-  - Statusul fiecărui plan
+The client uses HTML, CSS and JavaScript modules. Chart.js renders study statistics. Firebase handles identity and persistence. The functions share token verification, request limits, model configuration and response checks in `netlify/lib/ai.js`. The client restricts lesson formatting and external resource links before rendering them.
 
-### 📚 Articole interactive
-- Articole scurte și relevante, integrate într-un UI intuitiv
-- Ghiduri, sfaturi și exemple aplicabile imediat
+## Run the full app
 
-### 🔄 Funcționalități suport
-- Logout și resetare parolă
-- Design responsive pentru mobil și desktop
-- Cod modular și ușor de extins
+Use Node.js 22 or newer and npm. The static server above only serves files. Use Netlify Dev for function routes.
 
----
+```sh
+npm ci
+npm test
+npm run build
+cp .env.example .env
+```
 
-## 🧪 Scenariu de utilizare
+1. Configure a Firebase web app with email/password authentication and Firestore. Replace the existing public web configuration in `auth/firebase.js` for your own project. Match `FIREBASE_PROJECT_ID` in the environment.
+2. Set `OPENAI_API_KEY` in the local environment or Netlify function settings. Keep the key out of client files. The default `OPENAI_MODEL` is `gpt-4o-mini`. Use a model available to your account that supports Chat Completions and JSON object responses.
+3. Run `npx netlify-cli dev` and use the local URL it prints. Rebuild after static asset changes when serving from `dist`.
+4. Register a test account. Save a plan, reload it, log a session and check quiz history. These operations use real services and AI generation can incur charges.
 
-1. **Autentificare**: utilizatorul își creează cont.
-2. **Alegere plan**: alege o arie în care dorește să se îmbunătățească.
-3. **Personalizare**: Thinkr oferă articole și pași concreți.
-4. **Monitorizare**: în Dashboard, utilizatorul vede ce a finalizat.
-5. **Evoluție**: pe măsură ce bifează task-uri, se deblochează conținut nou.
+## Verification
 
----
+- `npm test` checks request rejection, quiz and plan validation, local links, calendar dates and streak updates.
+- `npm run build` copies an explicit list of browser assets to `dist` and builds the offline preview.
+- For browser checks, install Python Playwright, set `CHROMIUM` to your Chromium executable, serve the build with `python -m http.server 8412 --bind 127.0.0.1 --directory dist`, and run `python spec/browser.py` in another terminal. This refreshes the screenshots and tests phone and desktop layouts, the demo, guest redirects, plan rendering and quiz scoring. Firebase and AI are simulated. The test does not validate production chart libraries or remote services.
 
-## 🛠️ Tehnologii utilizate
+## Deployment checklist
 
-| Tehnologie | Rol |
-|------------|-----|
-| **HTML5/CSS3/JS (ES6)** | Interfață modernă și interactivă |
-| **Firebase Auth** | Autentificare și management utilizatori |
-| **Firebase Firestore** | Salvarea planurilor și datelor de progres |
-| **Netlify** | Hosting rapid și deployment CI/CD |
-| **npm + dotenv** | Gestionare pachete & protejarea cheilor de API |
+The Netlify configuration runs tests before building, publishes `dist` and bundles the five handlers in `netlify/functions`. The file-based quiz endpoint accepts text uploads and has no current upload screen.
 
----
-
-## 🏗️ Arhitectura proiectului
-
-Thinkr/
-├── index.html # Pagina principală
-├── login.html / login.js # Autentificare și resetare
-├── dashboard.html / .js # Vizualizarea progresului
-├── plans.html / .js # Planuri disponibile
-├── personalisedPlans.html # Planuri filtrate
-├── articole.html / .js # Articole educaționale
-├── firebase.js # Config Firebase
-├── .env # Chei API (privat)
-└── netlify.toml # Config deploy
-
-
----
-
-## 📈 Posibilități de extindere (viitor)
-
-- 🔒 Integrarea OAuth (Google, GitHub)
-- 💬 Sistem de comentarii la articole
-- 📱 Aplicație mobilă cu Flutter
-- 📅 Calendar interactiv cu task-uri
-- 🧠 AI Assistant care sugerează automat conținut
-- 🎯 Gamificare: badge-uri, progres în niveluri
-
----
-
-## 🌐 Demo online
-
-🔗 [https://thinkr.netlify.app](https://thinkr.netlify.app) 
-
----
-
-## 🖼️ Capturi de ecran
-
-<img width="1907" height="913" alt="Screenshot 2025-07-16 121056" src="https://github.com/user-attachments/assets/1627963c-df50-4e32-9670-835ddb75e171" />
-<img width="1914" height="910" alt="Screenshot 2025-07-16 121043" src="https://github.com/user-attachments/assets/341da728-a531-47c5-be8d-9f51f2463fdd" />
-<img width="1916" height="911" alt="Screenshot 2025-07-16 121123" src="https://github.com/user-attachments/assets/61ad9ad8-1229-4643-9b1b-081de7f6a548" />
-<img width="1919" height="911" alt="Screenshot 2025-07-26 155108" src="https://github.com/user-attachments/assets/5c92146d-5197-490f-9610-953464b06140" />
-<img width="1671" height="238" alt="Screenshot 2025-07-26 140216" src="https://github.com/user-attachments/assets/d9240984-6bf8-48fb-8fc3-e8bd65a18759" />
-
----
-
-## 🧠 De ce Thinkr?
-
-> "Te ajută să devii mai bun, pas cu pas."
-
-Thinkr nu este doar o aplicație. Este o abordare ghidată pentru auto-educație, special creată pentru cei care vor să își atingă potențialul într-un mod structurat și tehnologic.
-
----
-
-## 🙋‍♀️ Public-țintă
-
-- Elevi și studenți
-- Persoane autodidacte
-- Oricine vrea să își dezvolte obiceiuri mai bune
-
----
-
-## 📜 Licență
-
-Proiectul este licențiat sub [MIT License](LICENSE).
-
----
-
-## ✍️ Autor
-
-**Buhai Iulia Georgiana**  
-Elevă pasionată de programare, educație digitală și design centrat pe utilizator.  
-📫 Contact: [iuliabuhai2006@gmail.com] 
-
+- Configure Firebase authorized domains, password reset and Firestore indexes for filtered history queries.
+- Review Firestore rules in the target project. Profiles use `users/{uid}`, onboarding uses `userData/{uid}`, and most activity documents include a `userId` field. Protect private records. The existing leaderboard reads other users' profile and streak records. Use a separate public projection before allowing cross-user access to profile data.
+- Verify model access and set usage limits before public registration. Authentication alone does not impose a per-user quota.
+- Test the deployment with a dedicated account. Confirm that plans persist, email recovery works and AI results display correctly. Verify generated explanations and resource links against course materials.

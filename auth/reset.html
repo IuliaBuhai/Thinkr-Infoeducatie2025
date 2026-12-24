@@ -1,16 +1,27 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Recuperează parola · ThinkR</title>
+    <link rel="stylesheet" href="/ui/auth.css" />
+  </head>
+  <body>
     <form id="resetForm">
-        <input type="email" id="email" placeholder="Email-ul tău" required />
-        <button type="submit">Recuperează parola</button>
+      <a href="/">← ThinkR</a>
+      <h1>Recuperează parola</h1>
+      <p>Îți vom trimite un link pe e-mail.</p>
+      <label
+        >Email-ul tău<input
+          type="email"
+          id="email"
+          autocomplete="email"
+          required
+      /></label>
+      <button type="submit">Recuperează parola</button>
+      <a href="/auth/login.html">Înapoi la autentificare</a>
+      <p role="status" id="feedback"></p>
     </form>
-    <p id="feedback"></p>
     <script type="module" src="./reset.js"></script>
-</body>
+  </body>
 </html>

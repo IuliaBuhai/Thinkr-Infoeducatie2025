@@ -1,19 +1,11 @@
-import OpenAI from "openai";
+import { guard, generate } from "../lib/ai.js";
 import Busboy from "busboy";
 import { Buffer } from "buffer";
 
 export async function handler(event) {
-  if (event.httpMethod !== "POST") {
-    return {
-      statusCode: 405,
-      body: JSON.stringify({ error: "Method Not Allowed" }),
-    };
-  }
-
-  const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-
+  const failure = await guard(event);
+  if (failure) return failure;
   try {
-
     const bb = Busboy({ headers: event.headers });
     let fileBuffer = null;
     let grade = null;
@@ -38,13 +30,14 @@ export async function handler(event) {
       bb.on("error", reject);
       bb.on("finish", resolve);
 
-      bb.end(Buffer.from(event.body, "base64")); 
+      bb.end(
+        Buffer.from(event.body, event.isBase64Encoded ? "base64" : "utf8"),
+      );
     });
 
     if (!fileBuffer) throw new Error("No file uploaded");
 
     const text = fileBuffer.toString("utf-8");
-
 
     const prompt = `
 Generează un test cu 10 întrebări grilă pe baza textului de mai jos.
@@ -70,26 +63,12 @@ ${text}
 """
     `.trim();
 
-    const completion = await openai.chat.completions.create({
-      model: "gpt-3.5-turbo",
-      messages: [{ role: "user", content: prompt }],
-    });
-
-    let raw = completion.choices[0].message.content;
-    if (raw.startsWith("```")) raw = raw.replace(/```(json)?|```/g, "").trim();
-
-    const plan = JSON.parse(raw);
-
+    return await generate(prompt, "quiz");
+  } catch (error) {
+    console.error("Generation failed", error.name, error.status);
     return {
-      statusCode: 200,
-      body: JSON.stringify(plan),
-    };
-
-  } catch (err) {
-    console.error("generateTestFromFile error:", err);
-    return {
-      statusCode: 500,
-      body: JSON.stringify({ error: err.message || "Eroare la generarea testului din fișier" }),
+      statusCode: 502,
+      body: JSON.stringify({ error: "Generarea a eșuat. Încearcă din nou." }),
     };
   }
 }

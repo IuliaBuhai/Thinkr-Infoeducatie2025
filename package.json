@@ -1,17 +1,18 @@
 {
   "name": "thinkr-infoeducatie2025",
   "version": "1.0.0",
-  "description": "",
-  "main": "dashboard.js",
+  "description": "Romanian study planner, focus tracker and practice quizzes",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test spec/*.test.js",
+    "build": "node build.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.10.2",
     "busboy": "^1.6.0",
+    "jose": "^6.3.1",
     "openai": "^5.8.2"
-  }
+  },
+  "type": "module"
 }

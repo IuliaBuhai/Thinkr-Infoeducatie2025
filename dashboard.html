@@ -9,32 +9,18 @@
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/progressbar.js"></script>
     <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="/ui/app.css">
 </head>
 <body>
     <div id="loader">
         <div class="loader-glass">
-            <img src="logo1.png" alt="Thinkr Logo" class="loader-logo" />
+            <img src="/logo1.png" alt="Thinkr Logo" class="loader-logo" />
         </div>
     </div>
 
     <div id="dataForm"></div>
 
-    <header>
-        <div class="header-left">
-            <div class="logo-container">
-                <img src="logo1.png" alt="Thinkr Logo" class="logo">
-            </div>
-            <div id="greeting">Bine ai venit!</div>
-        </div>
-        <nav class="header-nav">
-            <a href="/plans/personalisedPlans.html"><button class="nav-btn">PlanneR</button></a>
-            <a href="/learning/styles.html"><button class="nav-btn">Test stil învățare</button></a>
-            <a href="/tests/tests.html"><button class="nav-btn">Generare teste</button></a>
-            <a href="/index.html"><button class="nav-btn">Acasa</button></a>
-            <a href="/articles/articole.html"><button class="nav-btn">Articole</button></a>
-            <button id="logoutBtn">Logout</button>
-        </nav>
-    </header>
+    <header class="appbar"><a class="wordmark" href="/">ThinkR</a><span id="greeting"></span><nav aria-label="Navigare principală"><a href="/dashboard.html" aria-current="page">Progres</a><a href="/plans/personalisedPlans.html">Planificator</a><a href="/tests/tests.html">Teste</a><a href="/learning/styles.html">Stil de învățare</a><a href="/articles/articole.html">Articole</a><button id="logoutBtn">Deconectare</button></nav></header>
 
     <div class="container">
         <section class="dashboard-section fade-in">
@@ -42,7 +28,7 @@
                 <h2>Progresul tău</h2>
                 <p class="section-description">Vizualizare de ansamblu a performanței tale academice.</p>
             </div>
-            
+
             <div class="card-grid">
                 <div class="card pulse main-stat">
                     <h3>Obiectiv zilnic</h3>
@@ -54,7 +40,7 @@
                     <div id="progressComparison" class="comparison-label"></div>
                     <form id="studyGoal" class="inline-form">
                         <input type="time" id="timeGoal" required />
-                        <button type="submit">Setează target</button>
+                        <button type="submit">Setează obiectivul</button>
                     </form>
                 </div>
 
@@ -102,7 +88,7 @@
                     </div>
                 </div>
                 <p id="streakWarning"></p>
-                
+
                 <div class="heatmap-container">
                     <h3>Harta activității</h3>
                     <p class="small-desc">Activitatea din ultimele 12 săptămâni.</p>
@@ -124,7 +110,7 @@
 
             <section class="card fade-in">
                 <h2>Productivitate</h2>
-                
+
                 <div class="tabs-container">
                     <div class="tool-group">
                         <h3>Sesiune de studiu</h3>
@@ -224,11 +210,11 @@
                     <div class="input-row">
                         <div class="input-group">
                             <label>Zile</label>
-                            <input type="number" id="days" placeholder="5" />
+                            <input type="number" min="1" max="31" id="days" placeholder="5" />
                         </div>
                         <div class="input-group">
                             <label>Ore/zi</label>
-                            <input type="number" id="hours" placeholder="2" />
+                            <input type="number" min="1" max="24" id="hours" placeholder="2" />
                         </div>
                     </div>
                     <button type="submit" class="w-100">Generează plan personalizat</button>
@@ -242,14 +228,14 @@
                         </svg>
                         Se generează...
                     </div>
-                    <section id="planOutput"></section>
+                    <section id="planOutput" aria-live="polite"></section>
                 </div>
             </div>
 
             <div class="history-section divider-top">
                 <h3>Istoric planuri</h3>
                 <form id="searchForm" class="search-box">
-                    <input type="text" id="searchPlan" placeholder="Caută în planurile salvate...">
+                    <input type="text" id="searchPlan" placeholder="Caută în ultimele 5 planuri">
                     <button type="submit">Caută</button>
                 </form>
                 <section id="displayHistory" class="history-grid"></section>

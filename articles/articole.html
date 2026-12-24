@@ -7,6 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="articole.css">
     <link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="/ui/app.css">
 </head>
 <body>
     <div id="loader">
@@ -14,18 +15,7 @@
             <img src="/logo1.png" alt="Thinkr Logo" class="loader-logo" />
         </div>
     </div>
-    <header>
-    <div style="display: flex; align-items: center; gap: 1rem;">
-        <div class="logo-container">
-            <img src="/logo1.png" alt="Thinkr Logo" class="logo">
-        </div>
-        <div id="greeting">Bine ai venit!</div>
-    </div>
-    <a href="../plans/personalisedPlans.html"><button>PlanneR</button></a>
-    <a href="../learning/styles.html"><button>Test stil învățare</button></a>
-    <a href="../tests/tests.html"><button>Generare teste</button></a>
-    <a href="../index.html"><button>Acasa</button></a>
-</header>
+    <header class="appbar"><a class="wordmark" href="/">ThinkR</a><nav aria-label="Navigare principală"><a href="/dashboard.html">Progres</a><a href="/plans/personalisedPlans.html">Planificator</a><a href="/tests/tests.html">Teste</a><a href="/learning/styles.html">Stil de învățare</a><a href="/articles/articole.html" aria-current="page">Articole</a></nav></header>
     <div class="container">
         <h1>Leaderboard utilizatori</h1>
         <p style = "text-align :center">Topul utilizatorilor în funcție de XP-ul cumulat(10 minute de studiu = 1 XP) Toți utilizatorii care ajung în top 15 primesc un badge special. </p>

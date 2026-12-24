@@ -1,22 +1,13 @@
-import OpenAI from "openai";
+import { guard, generate } from "../lib/ai.js";
 
 export async function handler(event) {
-  if (event.httpMethod !== "POST") {
-    return {
-      statusCode: 405,
-      body: JSON.stringify({ error: "Method Not Allowed" }),
-    };
-  }
-
-  const openai = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-  });
-
+  const failure = await guard(event);
+  if (failure) return failure;
   try {
     const { title, questions, score } = JSON.parse(event.body);
 
     const prompt = `
-      Creează o lecție pentru testul intitulat "${title}". Lecția trebuie să acopere toate subiectele menționate în următoarele întrebări: ${questions}.
+      Creează o lecție pentru testul intitulat "${title}". Lecția trebuie să acopere toate subiectele menționate în următoarele întrebări: ${JSON.stringify(questions)}.
       Elevul a obținut un scor de ${score} puncte și dorește să-și îmbunătățească cunoștințele în acest domeniu.
       Răspunsul trebuie să conțină:
       - Paragrafe explicative,
@@ -25,22 +16,12 @@ export async function handler(event) {
       Fără alte explicații suplimentare, doar conținutul lecției în format HTML.
     `;
 
-    const completion = await openai.chat.completions.create({
-      model: "gpt-3.5-turbo",
-      messages: [{ role: "user", content: prompt }],
-    });
-
-    const raw = completion.choices[0].message.content;
-
-      return {
-        statusCode: 200,
-        body: JSON.stringify({ content: raw }),
-      };
-  } catch (err) {
-    console.error("Error in generateLecture", err);
+    return await generate(prompt, "lesson");
+  } catch (error) {
+    console.error("Generation failed", error.name, error.status);
     return {
-      statusCode: 500,
-      body: JSON.stringify({ error: err.message || "Server error" }),
+      statusCode: 502,
+      body: JSON.stringify({ error: "Generarea a eșuat. Încearcă din nou." }),
     };
   }
 }

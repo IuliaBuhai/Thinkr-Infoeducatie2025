@@ -8,18 +8,17 @@
   <link href="/styles.css" rel="stylesheet">
   <link href="test_style.css" rel="stylesheet">
   <script type="module" src="test_script.js"></script>
+<link rel="stylesheet" href="/ui/app.css">
 </head>
-<body>
+<body><header class="appbar"><a class="wordmark" href="/">ThinkR</a><nav aria-label="Navigare principală"><a href="/dashboard.html">Progres</a><a href="/plans/personalisedPlans.html">Planificator</a><a href="/tests/tests.html" aria-current="page">Teste</a><a href="/learning/styles.html">Stil de învățare</a><a href="/articles/articole.html">Articole</a></nav></header>
   <div id="loader">
         <div class="loader-glass">
-            <img src="logo1.png" alt="Thinkr Logo" class="loader-logo" />
+            <img src="/logo1.png" alt="Thinkr Logo" class="loader-logo" />
         </div>
     </div>
   <div class="takeTest"></div>
   <div class="container">
-    <div class="logo-container">
-      <a href="../dashboard.html"><img src="/logo1.png" alt="Thinkr Logo" class="logo"></a>
-    </div>
+
      <h1>Teste</h1>
      <div class="lessonModal" id="lessonModal">
       <div class="lesson-header">
@@ -30,11 +29,11 @@
     </div>
 
     <div class = "main-grid">
-     
+
     <section class="card fade-in" style = "height: fit-content; padding: 20px;">
       <h2>Generare test</h2>
       <p class="section-description">Generează un test și vezi unde mai ai de învățat</p>
-      
+
       <form id="generateTest">
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
           <div>
@@ -45,7 +44,7 @@
             <label for="titlu">Titlu lecție / test (din ce dai test/ pentru ce te pregătești)</label>
             <input type="text" id="titlu" placeholder="Ex: Acizi și baze" required />
           </div>
-          
+
           <div>
             <label for="detalii">Detalii test</label>
             <input type="text" id="detalii" placeholder="Ex: Vreau sa vad doar probleme/ Pune întrebări grele" required />
@@ -56,7 +55,7 @@
           </div>
 
         </div>
-        
+
         <button type="submit" style="margin-top: 1.5rem;">Generează testul</button>
       </form>
     </section>
@@ -71,7 +70,7 @@
       <div id="resultDisplay" style="display:none;"></div>
     </section>
 
-    
+
   </div>
 </body>
 </html>

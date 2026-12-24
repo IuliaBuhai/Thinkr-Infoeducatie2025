@@ -1,19 +1,12 @@
-import OpenAI from "openai";
+import { guard, generate } from "../lib/ai.js";
 
 export async function handler(event) {
-  if (event.httpMethod !== "POST") {
-    return {
-      statusCode: 405,
-      body: JSON.stringify({ error: "Method Not Allowed" }),
-    };
-  }
-
-  const openai = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-  });
-
+  const failure = await guard(event);
+  if (failure) return failure;
   try {
-    const { grade, subject, testTitle,details, userId } = JSON.parse(event.body);
+    const { grade, subject, testTitle, details, userId } = JSON.parse(
+      event.body,
+    );
 
     const prompt = `
 Creează un test pentru disciplina "${subject}", destinat unui elev de clasa/ nivelul  ${grade}, pe tema "${testTitle}".
@@ -41,55 +34,12 @@ Formatul trebuie să fie JSON valid, astfel:
 }
 `.trim();
 
-    const completion = await openai.chat.completions.create({
-      model: "gpt-3.5-turbo",
-      messages: [{ role: "user", content: prompt }],
-    });
-
-    let raw = completion.choices[0].message.content;
-
-   
-    if (raw.startsWith("```")) {
-      raw = raw.replace(/```(json)?|```/g, "").trim();
-    }
-
-    let plan;
-    try {
-      plan = JSON.parse(raw);
-    } catch (err) {
-      console.error("❌ JSON parsing error:", err);
-      return {
-        statusCode: 500,
-        body: JSON.stringify({ error: "OpenAI a returnat un JSON invalid." }),
-      };
-    }
-
-    if (
-      !plan?.title ||
-      !Array.isArray(plan.questions) ||
-      !plan.questions.every(q =>
-        q.question && Array.isArray(q.options) && q.options.length === 4 &&
-        typeof q.correctIndex === "number" &&
-        typeof q.explanation === "string"
-      )
-    ) {
-      return {
-        statusCode: 500,
-        body: JSON.stringify({ error: "Structura JSON generată este invalidă." }),
-      };
-    }
-
-
+    return await generate(prompt, "quiz");
+  } catch (error) {
+    console.error("Generation failed", error.name, error.status);
     return {
-      statusCode: 200,
-      body: JSON.stringify(plan),
-    };
-
-  } catch (err) {
-    console.error("❌ generatePlan error:", err);
-    return {
-      statusCode: 500,
-      body: JSON.stringify({ error: "Eroare la generarea testului" }),
+      statusCode: 502,
+      body: JSON.stringify({ error: "Generarea a eșuat. Încearcă din nou." }),
     };
   }
 }

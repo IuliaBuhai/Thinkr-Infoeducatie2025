@@ -1,0 +1,154 @@
+:root {
+  --accent-cyan: #89f4cd;
+  --accent-purple: #7856cc;
+  --accent-blue: #5453b4;
+  --text-secondary: #c4c6de;
+  --bg-dark: #0d0e18;
+  --bg-card: #1a1b2c;
+  --border-radius: 16px;
+}
+body {
+  background: #0d0e18;
+  color: #faf9ff;
+  font-family: system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+header.appbar {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  width: 100%;
+  height: auto;
+  padding: 16px 4%;
+  margin: auto;
+  background: #181928;
+  border-bottom: 1px solid #383951;
+}
+.appbar nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.appbar a {
+  display: inline-block;
+  font: 600 15px system-ui;
+  color: #d4d5e9;
+  padding: 10px;
+  text-decoration: none;
+  border-radius: 10px;
+}
+.appbar .wordmark {
+  font-size: 24px;
+  color: #89f4cd;
+  letter-spacing: -1px;
+}
+.appbar a[aria-current],
+.appbar a:hover {
+  background: #373451;
+  color: white;
+}
+.appbar #logoutBtn {
+  width: auto;
+  margin: 0;
+  padding: 10px;
+  background: #30304d;
+  color: white;
+}
+:focus-visible {
+  outline: 3px solid #89f4cd;
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: 0.64;
+  cursor: wait;
+}
+form[aria-busy="true"] button[type="submit"]::after {
+  content: " …";
+}
+[role="alert"] {
+  padding: 16px;
+  text-align: center;
+  background: #663843;
+  color: white;
+}
+#planOutput:not(:empty) {
+  padding: 18px;
+  background: #1a1b2c;
+  border-radius: 16px;
+}
+#displayHistory button {
+  width: auto;
+  text-align: left;
+}
+#calendar {
+  overflow-x: auto;
+  max-width: 100%;
+}
+#studyPlanContainer a {
+  color: #89f4cd;
+}
+@media (max-width: 760px) {
+  header.appbar {
+    gap: 4px;
+    justify-content: center;
+    flex-direction: column;
+  }
+  .appbar a {
+    font-size: 14px;
+    padding: 8px;
+  }
+  .appbar nav {
+    gap: 2px;
+  }
+  body .container {
+    width: 100%;
+    padding: 14px;
+    min-width: 0;
+  }
+  .container * {
+    min-width: 0;
+  }
+  body .card-grid,
+  body .input-row,
+  body .planner-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  input,
+  textarea,
+  canvas {
+    max-width: 100%;
+  }
+  form input,
+  form textarea {
+    font-size: 16px;
+  }
+  .button-group {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+#loading {
+  display: none;
+}
+#dataForm {
+  width: min(440px, 92vw);
+  max-height: 90svh;
+  overflow: auto;
+  background: #202035;
+}
+#user-info-form,
+#user-info-form label {
+  display: grid;
+  gap: 10px;
+}

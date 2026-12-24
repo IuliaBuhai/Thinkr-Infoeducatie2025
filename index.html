@@ -1,543 +1,174 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ro">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Thinkr - Platforma Educațională Inteligentă</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-dark: #0f0f13;
-            --bg-darker: #07070a;
-            --bg-card: #1a1a24;
-            --accent-blue: #506280;
-            --accent-purple: #47347e;
-            --accent-cyan: #81b8c0;
-            --text-primary: #f0f0f5;
-            --text-secondary: #a5a5ab;
-            --success: #08795d;
-            --warning: #c07c16;
-            --danger: #b01919;
-            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-            --shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-            --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.35);
-            --border-radius: 12px;
-            --glass-effect: rgba(30, 30, 45, 0.6);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-dark);
-            color: var(--text-primary);
-            line-height: 1.6;
-            background-image: 
-                radial-gradient(circle at 25% 25%, rgba(77, 142, 255, 0.15) 0%, transparent 50%),
-                radial-gradient(circle at 75% 75%, rgba(138, 99, 255, 0.15) 0%, transparent 50%);
-        }
-
-        header {
-            background-color: var(--glass-effect);
-            padding: 1.5rem 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .logo-container {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .logo {
-            height: 40px;
-            width: auto;
-            transition: var(--transition);
-        }
-
-        .logo:hover {
-            transform: translateY(-3px);
-        }
-
-        .logo-text {
-            font-family: 'Space Grotesk', sans-serif;
-            font-weight: 700;
-            font-size: 1.5rem;
-            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        nav ul {
-            display: flex;
-            gap: 2rem;
-            list-style: none;
-        }
-
-        nav a {
-            color: var(--text-primary);
-            text-decoration: none;
-            font-weight: 500;
-            transition: var(--transition);
-            position: relative;
-        }
-
-        nav a:after {
-            content: '';
-            position: absolute;
-            bottom: -5px;
-            left: 0;
-            width: 0;
-            height: 2px;
-            background: var(--accent-cyan);
-            transition: var(--transition);
-        }
-
-        nav a:hover:after {
-            width: 100%;
-        }
-
-        .auth-buttons {
-            display: flex;
-            gap: 1rem;
-        }
-
-        .btn {
-            padding: 0.75rem 1.5rem;
-            border-radius: 8px;
-            font-weight: 600;
-            text-decoration: none;
-            transition: var(--transition);
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
-            color: white;
-            box-shadow: 0 4px 15px rgba(77, 142, 255, 0.3);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 25px rgba(77, 142, 255, 0.4);
-        }
-
-        .btn-outline {
-            border: 1px solid var(--accent-blue);
-            color: var(--accent-blue);
-        }
-
-        .btn-outline:hover {
-            background: rgba(77, 142, 255, 0.1);
-        }
-
-        .hero {
-            min-height: 80vh;
-            display: flex;
-            align-items: center;
-            padding: 4rem 2rem;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .hero-content {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 3rem;
-            align-items: center;
-        }
-
-        .hero-text h1 {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 3.5rem;
-            font-weight: 700;
-            line-height: 1.2;
-            margin-bottom: 1.5rem;
-            background: linear-gradient(90deg, var(--text-primary), var(--accent-cyan));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .hero-text p {
-            font-size: 1.2rem;
-            color: var(--text-secondary);
-            margin-bottom: 2rem;
-            max-width: 600px;
-        }
-
-        .hero-image {
-            position: relative;
-            display: flex;
-            justify-content: center;
-        }
-
-        .hero-image img {
-            max-width: 100%;
-            height: auto;
-            border-radius: var(--border-radius);
-            box-shadow: var(--shadow-hover);
-            animation: float 6s ease-in-out infinite;
-        }
-
-        .features {
-            padding: 5rem 2rem;
-            background: rgba(10, 10, 15, 0.3);
-        }
-
-        .section-title {
-            text-align: center;
-            margin-bottom: 4rem;
-        }
-
-        .section-title h2 {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 2.5rem;
-            margin-bottom: 1rem;
-            position: relative;
-            display: inline-block;
-        }
-
-        .section-title h2:after {
-            content: '';
-            position: absolute;
-            bottom: -10px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 80px;
-            height: 3px;
-            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
-            border-radius: 3px;
-        }
-
-        .section-title p {
-            color: var(--text-secondary);
-            max-width: 700px;
-            margin: 0 auto;
-            font-size: 1.1rem;
-        }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .feature-card {
-            background: var(--glass-effect);
-            padding: 2rem;
-            border-radius: var(--border-radius);
-            box-shadow: var(--shadow);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            transition: var(--transition);
-        }
-
-        .feature-card:hover {
-            transform: translateY(-10px);
-            box-shadow: var(--shadow-hover);
-        }
-
-        .feature-icon {
-            font-size: 2.5rem;
-            margin-bottom: 1.5rem;
-            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .feature-card h3 {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 1.5rem;
-            margin-bottom: 1rem;
-        }
-
-        .feature-card p {
-            color: var(--text-secondary);
-        }
-
-        .cta, .news {
-            padding: 6rem 2rem;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .cta-content ,.news-content {
-            max-width: 800px;
-            margin: 0 auto;
-            position: relative;
-            z-index: 2;
-        }
-
-        .cta h2, .news h2 {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 2.5rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .cta p, .news p {
-            color: var(--text-secondary);
-            font-size: 1.1rem;
-            margin-bottom: 2rem;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        footer {
-            background: var(--bg-darker);
-            padding: 3rem 2rem;
-            text-align: center;
-        }
-
-        .footer-content {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 2rem;
-            text-align: left;
-        }
-
-        .footer-column h3 {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 1.2rem;
-            margin-bottom: 1.5rem;
-            color: var(--text-primary);
-        }
-
-        .footer-column ul {
-            list-style: none;
-        }
-
-        .footer-column li {
-            margin-bottom: 0.75rem;
-        }
-
-        .footer-column a {
-            color: var(--text-secondary);
-            text-decoration: none;
-            transition: var(--transition);
-        }
-
-        .footer-column a:hover {
-            color: var(--accent-cyan);
-        }
-
-        .social-links {
-            display: flex;
-            gap: 1rem;
-            justify-content: center;
-            margin-top: 2rem;
-        }
-
-        .social-links a {
-            color: var(--text-primary);
-            font-size: 1.5rem;
-            transition: var(--transition);
-        }
-
-        .social-links a:hover {
-            color: var(--accent-blue);
-            transform: translateY(-3px);
-        }
-
-        .copyright {
-            margin-top: 3rem;
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-20px); }
-        }
-
-        @media (max-width: 768px) {
-            header {
-                flex-direction: column;
-                gap: 1.5rem;
-                padding: 1.5rem;
-            }
-
-            nav ul {
-                gap: 1rem;
-            }
-
-            .hero-content {
-                grid-template-columns: 1fr;
-                text-align: center;
-            }
-
-            .hero-text h1 {
-                font-size: 2.5rem;
-            }
-
-            .hero-text p {
-                margin-left: auto;
-                margin-right: auto;
-            }
-
-            .section-title h2 {
-                font-size: 2rem;
-            }
-        }
-    </style>
-</head>
-<body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ThinkR — Planuri de studiu și teste personalizate</title>
+    <meta
+      name="description"
+      content="Organizează-ți studiul cu planuri generate cu AI, sesiuni de concentrare și teste cu explicații. Încearcă gratuit o sesiune demonstrativă."
+    />
+    <link rel="stylesheet" href="ui/home.css" />
+    <script defer src="ui/demo.js"></script>
+  </head>
+  <body>
     <header>
-        <div class="logo-container">
-            <img src="logo1.png" alt="Thinkr Logo" class="logo">
-            <span class="logo-text">Thinkr</span>
-        </div>
-        
-        <nav>
-            <ul>
-                <li><a href="#features">Funcționalități</a></li>
-                <li><a href="#about">Despre Noi</a></li>
-                <li><a href="#contact">Contact</a></li>
-            </ul>
-        </nav>
-        
-        <div class="auth-buttons">
-            <a href="/auth/login.html" class="btn btn-outline">Autentificare</a>
-            <a href="/auth/signup.html" class="btn btn-primary">Înregistrare</a>
-        </div>
+      <a class="brand" href="./" aria-label="ThinkR acasă"
+        ><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M1 3h34l-4 8H5zm6 12h22l-4 8H11zm6 12h10l-5 9z"
+          /></svg
+        >ThinkR</a
+      >
+      <nav>
+        <a href="#features">Funcționalități</a
+        ><a href="#about">Despre proiect</a><a href="#faq">Întrebări</a>
+      </nav>
+      <a class="line" href="/auth/login.html">Autentificare →</a>
     </header>
-
-    <section class="hero">
-        <div class="hero-content">
-            <div class="hero-text">
-                <h1>Revolutionează-ți modul de învățare</h1>
-                <p>Thinkr este platforma educațională inteligentă care se adaptează stilului tău de învățare, oferind resurse personalizate și strategii eficiente pentru maximizarea rezultatelor.</p>
-                <div class="auth-buttons">
-                    <a href="signup.html" class="btn btn-primary">Începe acum</a>
-                    <a href="#features" class="btn btn-outline">Află mai multe</a>
-                </div>
-            </div>
-            <div class="hero-image">
-                <img src="logo.png" alt="hinkr">
-            </div>
+    <main>
+      <section class="hero">
+        <div>
+          <small>PLATFORMĂ DE STUDIU CU AI</small>
+          <h1>Ce înveți<br /><em>astăzi?</em></h1>
+          <p>
+            Transformă materia într-un plan pe zile. Lucrează în sesiuni scurte
+            și verifică ce ai înțeles cu teste și explicații personalizate.
+          </p>
+          <div class="actions">
+            <a class="primary" href="/auth/signup.html">Creează un cont →</a
+            ><a id="try" href="#demo">Încearcă demo ↓</a>
+          </div>
         </div>
-    </section>
-
-    <section class="features" id="features">
-        <div class="section-title">
-            <h2>De ce să alegi Thinkr?</h2>
-            <p>Platforma noastră integrează tehnologii avansate pentru a oferi cea mai bună experiență de învățare adaptivă</p>
+        <article id="demo" tabindex="-1" aria-label="Sesiune demonstrativă">
+          <div class="row">
+            <small>DEMO INTERACTIV</small
+            ><button id="restart">Reia demo</button>
+          </div>
+          <h2>Căutare binară</h2>
+          <div class="tabs" role="group" aria-label="Etapele sesiunii">
+            <button aria-pressed="true">Plan</button
+            ><button aria-pressed="false">Focus</button
+            ><button aria-pressed="false">Test</button>
+          </div>
+          <div id="steps">
+            <div>
+              <div class="row">
+                <b>Informatică · Ziua 1</b><output id="count"></output>
+              </div>
+              <progress
+                value="1"
+                max="3"
+                aria-label="Sarcini finalizate"
+              ></progress>
+              <label
+                ><input type="checkbox" checked />Recitește algoritmul
+                <span>5 min</span></label
+              >
+              <label
+                ><input type="checkbox" />Urmărește pașii pe hârtie
+                <span>10 min</span></label
+              >
+              <label
+                ><input type="checkbox" />Scrie funcția în C++
+                <span>10 min</span></label
+              >
+              <button class="primary" id="focus">Începe sesiunea →</button>
+            </div>
+            <div hidden>
+              <b>Sesiune de concentrare</b>
+              <output id="clock" role="timer">25:00</output>
+              <button class="primary" id="toggle">Pornește</button>
+              <button id="practice">Treci la test →</button>
+            </div>
+            <div hidden>
+              <b
+                >Ce condiție trebuie să respecte vectorul pentru căutarea binară
+                clasică?</b
+              >
+              <div id="answers">
+                <button>Să aibă lungime pară</button
+                ><button>Să fie sortat</button
+                ><button>Să conțină doar numere pozitive</button>
+              </div>
+              <output id="feedback" aria-live="polite"></output>
+            </div>
+          </div>
+          <div class="note">
+            Exemplu predefinit · Fără cont · Datele nu se salvează
+          </div>
+        </article>
+      </section>
+      <section id="features">
+        <small>CUM FUNCȚIONEAZĂ</small>
+        <h2>De la primul capitol la ultimul test</h2>
+        <div class="cards">
+          <div>
+            <strong>01 / Planifică</strong>
+            <p>
+              Alege materia, capitolul și timpul disponibil. Primești un plan de
+              studiu cu sarcini pentru fiecare zi.
+            </p>
+          </div>
+          <div>
+            <strong>02 / Concentrează-te</strong>
+            <p>
+              Pornește cronometrul Pomodoro. Urmărește timpul de studiu pe
+              materii și progresul spre obiectivul tău.
+            </p>
+          </div>
+          <div>
+            <strong>03 / Verifică</strong>
+            <p>
+              Rezolvă zece întrebări, citește explicațiile și generează o lecție
+              pentru recapitulare.
+            </p>
+          </div>
         </div>
-        
-        <div class="features-grid">
-            <div class="feature-card">
-                <div class="feature-icon">🔍</div>
-                <h3>Diagnosticare inteligentă</h3>
-                <p>Testul nostru de stil de învățare identifică preferințele tale și creează un profil personalizat pentru rezultate optime.</p>
-            </div>
-            
-            <div class="feature-card">
-                <div class="feature-icon">📊</div>
-                <h3>Analiză în timp real</h3>
-                <p>Sistemul monitorizează progresul tău și ajustează recomandările pentru a maximiza eficiența învățării.</p>
-            </div>
-            
-            <div class="feature-card">
-                <div class="feature-icon">🎯</div>
-                <h3>Resurse personalizate</h3>
-                <p>Accesează materiale de învățare adaptate stilului tău - vizual, auditiv sau kinestetic.</p>
-            </div>
-            
-            <div class="feature-card">
-                <div class="feature-icon">⏱️</div>
-                <h3>Planificare inteligentă</h3>
-                <p>Generatorul de planuri de studiu creează programe optimizate în funcție de obiectivele și timpul tău disponibil.</p>
-            </div>
-            
-            <div class="feature-card">
-                <div class="feature-icon">📈</div>
-                <h3>Monitorizare progres</h3>
-                <p>Urmărește evoluția pe grafice detaliate și primește recomandări pentru îmbunătățire continuă.</p>
-            </div>
-            
-            <div class="feature-card">
-                <div class="feature-icon">🤝</div>
-                <h3><a href="https://discord.gg/xmSFutH2" style="text-decoration:dotted ; color: var(--text-primary)">👉Comunitate de învățare</a></h3>
-                <p>Conectează-te cu alți utilizatori cu stiluri de învățare similare pentru sesiuni collaborative.</p>
-            </div>
-        </div>
-    </section>
-
-     <section class="news">
-        <div class="news-content">
-            <h2>Noutați și actualizări</h2>
-            <p>Rămâi la curent cu cele mai recente funcționalități și îmbunătățiri ale platformei noastre.</p>
-            <h3>12.02.2026 - V 1.0.0</h3>
-        </div>
-    </section>
-
-    <section class="cta">
-        <div class="cta-content">
-            <h2>Gata să-ți transformi experiența de învățare?</h2>
-            <p>Înscrie-te acum pentru a descoperi cum poți învăța mai inteligent, nu mai mult.</p>
-            <a href="/auth/signup.html" class="btn btn-primary">Înregistrează-te gratuit</a>
-        </div>
-    </section>
-
-    <footer>
-        <div class="footer-content">
-            <div class="footer-column">
-                <h3>Thinkr</h3>
-                <p>Platforma educațională inteligentă care se adaptează nevoilor tale de învățare.</p>
-            </div>
-            
-            <div class="footer-column">
-                <h3>Link-uri rapide</h3>
-                <ul>
-                    <li><a href="#features">Funcționalități</a></li>
-                    <li><a href="#about">Despre Noi</a></li>
-                    <li><a href="/auth/login.html">Autentificare</a></li>
-                    <li><a href="/auth/signup.html">Înregistrare</a></li>
-                </ul>
-            </div>
-            
-            <div class="footer-column">
-                <h3>Resurse</h3>
-                <ul>
-                    
-                    <li><a href="/articles/articole.html">Ghiduri de învățare</a></li>
-                    <li><a href="/articles/qa.html">Întrebări frecvente</a></li>
-                </ul>
-            </div>
-            
-            <div class="footer-column">
-                <h3>Contact</h3>
-                <ul>
-                    <li><a href="mailto:iuliabuhai2006@gmail.com">iuliabuhai2006@gmail.com</a></li>
-                    <li>Bistrița, România</li>
-                </ul>
-                <h3>V 1.0.0 - 12022006</h3>
-            </div>
-        </div>
-        
-        
-        <div class="copyright">
-            <p>&copy; 2026 Thinkr. Toate drepturile rezervate.</p>
-        </div>
+      </section>
+      <section id="about">
+        <small>DESPRE PROIECT</small>
+        <h2>ThinkR la InfoEducație 2025</h2>
+        <p>
+          Am construit ThinkR pentru elevii care știu ce au de învățat, dar nu
+          știu cu ce să înceapă. Planul, sesiunile de lucru și rezultatele
+          testelor se întâlnesc într-un singur loc.
+        </p>
+        <a href="https://github.com/IuliaBuhai/Thinkr-Infoeducatie2025"
+          >Explorează codul pe GitHub →</a
+        >
+      </section>
+      <section id="faq">
+        <h2>Întrebări frecvente</h2>
+        <details>
+          <summary>Pot încerca platforma fără cont?</summary>
+          <p>
+            Da. În <a href="#demo">demo</a> poți bifa sarcini, porni cronometrul
+            și răspunde la o întrebare. Reîncarcă pagina pentru a reveni la
+            exemplul inițial.
+          </p>
+        </details>
+        <details>
+          <summary>Cum obțin un plan pentru materia mea?</summary>
+          <p>
+            <a href="/auth/signup.html">Creează un cont</a>, apoi completează
+            formularul din panoul de studiu. Verifică întotdeauna informațiile
+            generate de AI folosind materialele de curs.
+          </p>
+        </details>
+        <details>
+          <summary>Am uitat parola. Ce fac?</summary>
+          <p>
+            <a href="/auth/reset.html">Solicită un link de resetare</a> folosind
+            adresa cu care te-ai înregistrat.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer id="contact">
+      ThinkR · Iulia Buhai
+      <a href="mailto:iuliabuhai2006@gmail.com">Contact →</a>
     </footer>
-</body>
+  </body>
 </html>

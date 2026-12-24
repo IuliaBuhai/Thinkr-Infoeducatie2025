@@ -1,30 +1,27 @@
-import {auth} from '/auth/firebase.js';
-import {signInWithEmailAndPassword, onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.1/firebase-auth.js";
+import { auth } from "./firebase.js";
+import {
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+} from "https://www.gstatic.com/firebasejs/10.12.1/firebase-auth.js";
 
-
-onAuthStateChanged(auth, user => {
-    if(user){
-        // redirecționare dacă utilizatorul e deja conectat
-        window.location.href="/dashboard.html";
-    }
+onAuthStateChanged(auth, (user) => {
+  if (user) location.replace("/dashboard.html");
 });
-const loginForm= document.getElementById("loginForm");
-
-loginForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const email=document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-    
-    try{
-        const userCredential = await signInWithEmailAndPassword( auth, email, password);
-        const user= userCredential.user;
-
-        alert("Bine ai revenit!" )
-        //redirecționare
-        window.location.href="/dashboard.html";
-
-    }catch(error){
-        console.error("Conectare nereușită", error);
-        alert("Conectare nereușită"+ error.message);
-    }
-})
+document.getElementById("loginForm").onsubmit = async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const submit = form.querySelector("button");
+  submit.disabled = true;
+  try {
+    await signInWithEmailAndPassword(
+      auth,
+      form.elements.email.value.trim(),
+      form.elements.password.value,
+    );
+  } catch {
+    document.getElementById("feedback").textContent =
+      "Autentificarea a eșuat. Verifică adresa, parola și conexiunea.";
+  } finally {
+    submit.disabled = false;
+  }
+};

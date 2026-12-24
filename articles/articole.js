@@ -1,13 +1,27 @@
-import { auth, db } from '/auth/firebase.js';
+import { showFailure } from "/ui/common.js";
+import { auth, db } from "/auth/firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.1/firebase-auth.js";
-import { collection, query, where, orderBy, getDocs, limit } from "https://www.gstatic.com/firebasejs/10.12.1/firebase-firestore.js";
+import {
+  collection,
+  query,
+  where,
+  orderBy,
+  getDocs,
+  limit,
+} from "https://www.gstatic.com/firebasejs/10.12.1/firebase-firestore.js";
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
-    return window.location.href = 'login.html';
+    return (window.location.href = "/auth/login.html");
   }
-  await getTop15();
-  hideLoader();
+  try {
+    await getTop15();
+  } catch (error) {
+    console.error(error);
+    showFailure();
+  } finally {
+    hideLoader();
+  }
 });
 
 async function getTop15() {
@@ -15,7 +29,7 @@ async function getTop15() {
     collection(db, "xp"),
     where("xp", ">", 0),
     orderBy("xp", "desc"),
-    limit(15)
+    limit(15),
   );
 
   const snapshot = await getDocs(sessionQuery);
@@ -24,7 +38,7 @@ async function getTop15() {
   leaderboard.innerHTML = "";
 
   const headerRow = document.createElement("tr");
-  ["Nr.", "Nume", "XP","Streak"].forEach(text => {
+  ["Nr.", "Nume", "XP", "Streak"].forEach((text) => {
     const th = document.createElement("th");
     th.textContent = text;
     headerRow.appendChild(th);
@@ -50,7 +64,7 @@ async function getTop15() {
 
     const streakTd = document.createElement("td");
     const streak = await getStreak(docData.userId);
-    streakTd.textContent=streak;
+    streakTd.textContent = streak;
     tr.appendChild(streakTd);
 
     leaderboard.appendChild(tr);
@@ -61,7 +75,7 @@ async function getUserName(userId) {
   const sessionQuery = query(
     collection(db, "users"),
     where("userId", "==", userId),
-    limit(1)
+    limit(1),
   );
 
   const snapshot = await getDocs(sessionQuery);
@@ -74,21 +88,19 @@ async function getUserName(userId) {
 }
 
 async function getStreak(userId) {
-    const streakQuery= query(
-        collection(db, "studyStreak"), 
-        where("userId", "==" , userId),
-        limit(1)
-    )
-    const snapshot= await getDocs(streakQuery);
+  const streakQuery = query(
+    collection(db, "studyStreak"),
+    where("userId", "==", userId),
+    limit(1),
+  );
+  const snapshot = await getDocs(streakQuery);
 
-    if(snapshot.empty){
-        return 0;
-    }else{
-        const data = snapshot.docs[0].data();
-        return data.currentStreak;
-    }
-
-    
+  if (snapshot.empty) {
+    return 0;
+  } else {
+    const data = snapshot.docs[0].data();
+    return data.currentStreak;
+  }
 }
 
 function hideLoader() {
